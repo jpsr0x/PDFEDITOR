@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.pdf binary
+
+# build.py concatena los bytes originales. Conservar los finales de línea
+# de las bibliotecas y el salto final de la hoja de estilos de la versión 5.5.1.
+assets/*.html binary linguist-vendored
+src/styles.css -text whitespace=cr-at-eol,-blank-at-eof
+
+# Las líneas de contexto vacías de un parche unificado llevan un espacio.
+QA/cambios.patch -text whitespace=-blank-at-eol

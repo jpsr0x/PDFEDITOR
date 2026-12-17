@@ -1,0 +1,258 @@
+{
+  "volumen": 2000,
+  "pruebas": [
+    {
+      "prueba": "autonomo",
+      "correcto": true,
+      "segundos": 0.1
+    },
+    {
+      "prueba": "modular",
+      "correcto": true,
+      "segundos": 0.75
+    },
+    {
+      "prueba": "sintaxis",
+      "correcto": true,
+      "segundos": 1.48
+    },
+    {
+      "prueba": "engine_486",
+      "correcto": true,
+      "segundos": 2.18
+    },
+    {
+      "prueba": "adaptive_540",
+      "correcto": true,
+      "segundos": 0.79
+    },
+    {
+      "prueba": "calendar_510",
+      "correcto": true,
+      "segundos": 8.79
+    },
+    {
+      "prueba": "coordinator_500",
+      "correcto": true,
+      "segundos": 0.04
+    },
+    {
+      "prueba": "layout_520",
+      "correcto": true,
+      "segundos": 0.04
+    },
+    {
+      "prueba": "clearance_486",
+      "correcto": true,
+      "segundos": 0.81
+    },
+    {
+      "prueba": "preflight_490",
+      "correcto": true,
+      "segundos": 1.06
+    },
+    {
+      "prueba": "field_diagnostics_491",
+      "correcto": true,
+      "segundos": 0.73
+    },
+    {
+      "prueba": "verify_outputs_486",
+      "correcto": true,
+      "segundos": 12.92
+    },
+    {
+      "prueba": "verify_adaptive_540",
+      "correcto": true,
+      "segundos": 0.25
+    },
+    {
+      "prueba": "verify_clearance_486",
+      "correcto": true,
+      "segundos": 1.0
+    },
+    {
+      "prueba": "browser_clearance_486",
+      "correcto": true,
+      "segundos": 9.44
+    },
+    {
+      "prueba": "browser_preflight_490",
+      "correcto": true,
+      "segundos": 7.26
+    },
+    {
+      "prueba": "browser_calendar_510",
+      "correcto": true,
+      "segundos": 6.57
+    },
+    {
+      "prueba": "browser_layout_520",
+      "correcto": true,
+      "segundos": 8.62
+    },
+    {
+      "prueba": "browser_plan_530",
+      "correcto": true,
+      "segundos": 8.39
+    },
+    {
+      "prueba": "browser_adaptive_540",
+      "correcto": true,
+      "segundos": 7.72
+    },
+    {
+      "prueba": "test_archives",
+      "correcto": true,
+      "segundos": 7.42
+    },
+    {
+      "prueba": "test_date_list",
+      "correcto": true,
+      "segundos": 6.99
+    },
+    {
+      "prueba": "test_dates",
+      "correcto": true,
+      "segundos": 8.26
+    },
+    {
+      "prueba": "test_outlines",
+      "correcto": true,
+      "segundos": 6.8
+    },
+    {
+      "prueba": "test_protection",
+      "correcto": true,
+      "segundos": 8.26
+    },
+    {
+      "prueba": "test_responsive",
+      "correcto": true,
+      "segundos": 6.33
+    },
+    {
+      "prueba": "test_review_times",
+      "correcto": true,
+      "segundos": 6.42
+    },
+    {
+      "prueba": "test_words",
+      "correcto": true,
+      "segundos": 17.33
+    },
+    {
+      "prueba": "browser_dates_541",
+      "correcto": true,
+      "segundos": 10.61
+    },
+    {
+      "prueba": "test_input_output",
+      "correcto": true,
+      "segundos": 8.73
+    },
+    {
+      "prueba": "test_matrix_551",
+      "correcto": true,
+      "segundos": 29.12
+    },
+    {
+      "prueba": "browser_500",
+      "correcto": true,
+      "segundos": 18.57
+    },
+    {
+      "prueba": "browser_large_synthetic_492",
+      "correcto": true,
+      "segundos": 43.24
+    }
+  ],
+  "aplicación": "EditorPDF 5.5.1",
+  "sha256_HTML": "033f27b70aa0fcf905e3437fa41d219926ac68559da18473b6c0415c273dbea0",
+  "prueba_de_carga": {
+    "documents": 2000,
+    "pages": 2000,
+    "modified_verified": 500,
+    "blocked_byte_identical": 1500,
+    "zip_crc": "ok",
+    "javascript_errors": 0,
+    "source_sha256": "unchanged",
+    "seconds": 38.25
+  },
+  "matriz_sintética": {
+    "páginas comparadas": 164,
+    "casos": 552,
+    "cambios": 187,
+    "modificados": 142,
+    "intactos": 410
+  },
+  "pruebas_adicionales": {
+    "navegadores": [
+      "Chromium 156.0.8078.79",
+      "Firefox 153.0"
+    ],
+    "anchos_CSS": [
+      360,
+      390,
+      768,
+      1440
+    ],
+    "zoom_porcentaje": [
+      100,
+      150,
+      200,
+      300,
+      400
+    ],
+    "cambios_ajenos_rechazados": [
+      "gráfico",
+      "título",
+      "metadatos XMP",
+      "página"
+    ],
+    "ejemplos": {
+      "regla_de_control": "Agosto a diciembre de 2026, día/mes/año",
+      "sin_coincidencias_idénticos": 5,
+      "sin_cambio_de_texto_idénticos": 5,
+      "vistas_en_editor": 63,
+      "imágenes_PNG_cotejadas": 72,
+      "fiel_216_ppp": {
+        "archivos": 5,
+        "idénticos": 1,
+        "páginas": 9,
+        "numéricas": 17,
+        "mupdf_examinados": 40304724,
+        "mupdf_fuera": 0,
+        "poppler_examinados": 40304724,
+        "poppler_fuera": 0,
+        "protegidas": 3
+      },
+      "ampliación_216_ppp": {
+        "archivos": 5,
+        "idénticos": 0,
+        "páginas": 9,
+        "numéricas": 17,
+        "mupdf_examinados": 40304724,
+        "mupdf_fuera": 0,
+        "poppler_examinados": 40304724,
+        "poppler_fuera": 0,
+        "protegidas": 3,
+        "escritas": 2,
+        "horas desplazadas": 1
+      },
+      "ampliación_288_ppp": {
+        "archivos": 5,
+        "idénticos": 0,
+        "páginas": 9,
+        "numéricas": 17,
+        "mupdf_examinados": 71668560,
+        "mupdf_fuera": 0,
+        "poppler_examinados": 71668560,
+        "poppler_fuera": 0,
+        "protegidas": 3,
+        "escritas": 2,
+        "horas desplazadas": 1
+      }
+    }
+  }
+}

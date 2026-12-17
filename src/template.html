@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Juan Pablo S.R">
+  <title>Editor de PDF por lotes · 5.5.1</title>
+  <style>{{CSS}}</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="#" aria-label="Inicio">
+<span class="brand-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg></span>
+<span>Editor<span class="brand-format">PDF</span></span>
+      </a>
+      <div class="brand-meta">
+        <span class="privacy"><span aria-hidden="true"></span> Procesamiento local</span>
+
+      </div>
+    </div>
+  </header>
+  <main class="shell" id="editorView">
+    <div class="intro">
+<h1>Buscar y reemplazar texto</h1>
+<p>Los cambios se guardan en copias de tus PDF.</p>
+    </div>
+    <div class="workspace">
+      <div class="editor">
+        <section class="panel" aria-labelledby="filesTitle">
+          <div class="panel-heading">
+<h2 id="filesTitle">Archivos</h2>
+            <button class="quiet" id="clearFiles" type="button" hidden>Quitar todo</button>
+          </div>
+          <div class="drop" id="drop">
+            <span class="drop-icon" aria-hidden="true">↑</span>
+            <div>
+<p class="drop-title">Arrastra tus archivos aquí</p>
+<p class="muted">PDF, ZIP, RAR o carpetas</p>
+            </div>
+            <div class="actions">
+              <button class="button primary" id="browseBtn" type="button">Elegir archivos</button>
+              <button class="button secondary" id="folderBtn" type="button">Elegir carpeta</button>
+            </div>
+          </div>
+<details class="limits"><summary>Archivos grandes</summary>          <p class="muted" id="archiveLimits"></p>
+          <label><input id="largeArchiveMode" type="checkbox"> Permitir archivos grandes (hasta 256 MiB comprimidos)</label>
+          <p class="muted">Opcional. Puede consumir mucha memoria; en equipos limitados, elige la carpeta descomprimida o divide el lote. El máximo descomprimido y el número de entradas no cambian.</p></details>
+
+
+          <input id="fileInput" type="file" accept=".pdf,.zip,.rar,application/pdf,application/zip,application/vnd.rar" multiple hidden>
+          <input id="folderInput" type="file" webkitdirectory multiple hidden>
+          <p class="status error" id="fileError" role="alert" hidden></p>
+          <div id="fileList" class="sources" role="region" aria-label="Carpetas y archivos cargados" tabindex="0" hidden></div>
+        </section>
+        <section class="panel" aria-labelledby="rulesTitle">
+          <div class="panel-heading">
+<h2 id="rulesTitle">Cambios de texto</h2>
+<select id="ruleBlock" aria-label="Tipo de cambio"><option value="manual">Texto libre</option><option value="months">Fechas por mes</option></select></div>
+
+
+
+
+
+
+          <div id="manualRules">
+
+            <input id="importInput" type="file" accept=".txt,.csv,.tsv,.xlsx,.xls" hidden>
+            <p class="status" id="rulesStatus" role="status" hidden></p>
+            <div class="pair-head" aria-hidden="true"><span>Buscar</span><span></span><span>Reemplazar por</span><span></span></div>
+            <div id="pairs" class="pairs"></div>
+<div class="actions pair-actions"><button class="quiet" id="addPairBtn" type="button">+ Añadir cambio</button>
+              <button class="quiet" id="clearPairs" type="button" hidden>Vaciar lista</button>              <button class="button secondary compact" id="importBtn" type="button" aria-describedby="importHelp">Importar lista</button></div><span class="sr55" id="importHelp">TXT, CSV o Excel de dos columnas.</span>
+
+
+
+
+
+
+
+            <details id="ruleConflicts" class="options" hidden>
+              <summary id="ruleConflictsTitle">Reglas en conflicto</summary>
+              <p class="muted">Elige un solo reemplazo para cada texto. Si una coincidencia tiene varios destinos, se conserva el PDF original.</p>
+              <ul id="ruleConflictsList" class="paths"></ul>
+            </details>
+          </div>
+<div class="fit55"><label for="fitMode54">Ajuste del texto</label>
+<select id="fitMode54" aria-describedby="designHelp"><option value="faithful">Fiel</option><option value="adaptive">Adaptativo</option><option value="flexible">Flexible</option></select>
+<p class="muted" id="designHelp" aria-live="polite">Conserva la fuente y el diseño. Si el cambio no cabe, mantiene el original.</p></div>
+            <input type="checkbox" id="preserveOriginalDesign" checked hidden aria-hidden="true" tabindex="-1">
+            <div id="fitLimitBox54" hidden><label for="fitLimit54">Reducción máxima del tamaño (adaptativo)</label>
+              <select id="fitLimit54"><option value="0">0 %</option><option value="3">3 %</option><option value="5">5 %</option><option value="8" selected>8 % (predeterminado)</option><option value="10">10 %</option></select>
+              <p class="muted">Mínimo 8 pt. Solo texto ordinario de reglas manuales en documentos editables. Conserva fuente, proporción y posición de vecinos. Un ajuste aplicado queda para revisión. Las fechas, OCR y contornos mantienen los controles fieles.</p></div>          <details class="options" id="searchOptions">
+            <summary>Opciones de búsqueda</summary>
+            <label><input type="checkbox" id="wholeWord" checked aria-describedby="wholeWordHelp"> Solo palabras completas</label>
+            <p class="muted" id="wholeWordHelp">Desactiva esta opción para cambiar letras dentro de una palabra. Para abrir diagnósticos anteriores, usa las mismas opciones que tenía el lote original (en 4.8.3 esta casilla venía desmarcada).</p>
+            <label><input type="checkbox" id="matchCase" aria-describedby="matchCaseHelp"> Distinguir mayúsculas y minúsculas</label>
+            <p class="muted" id="matchCaseHelp">Si la activas, buscar «Casa» excluye «casa» y «CASA».</p>
+            <label><input type="checkbox" id="ocrEnabled" aria-describedby="ocrHelp"> Usar OCR en páginas escaneadas</label>
+            <p class="muted" id="ocrHelp">El reconocimiento se hace en este dispositivo y en español. Revisa el resultado en «Antes y después».</p></details>          <details id="dateOptions">
+            <summary>Ajustes de fechas</summary>
+            <div class="year-fields">
+              <label>Año de origen<input id="sourceYear" type="text" inputmode="numeric" autocomplete="off" required aria-describedby="yearHelp yearError"></label>
+              <label>Año de destino<input id="targetYear" type="text" inputmode="numeric" autocomplete="off" required aria-describedby="yearHelp yearError"></label>
+            </div>
+            <p class="month-picker-help" id="yearHelp">Solo se cambian fechas del año de origen. Las fechas de destino deben coincidir con el mes y el año elegidos.</p>
+            <p class="status error" id="yearError" role="alert" hidden></p>
+            <div id="presetRules" hidden>
+              <fieldset id="monthBlocks"><legend>Meses de origen</legend>
+                <label><input type="checkbox" value="1"> Enero</label>
+                <label><input type="checkbox" value="2"> Febrero</label>
+                <label><input type="checkbox" value="3"> Marzo</label>
+                <label><input type="checkbox" value="4"> Abril</label>
+                <label><input type="checkbox" value="5"> Mayo</label>
+                <label><input type="checkbox" value="6"> Junio</label>
+                <label><input type="checkbox" value="7"> Julio</label>
+                <label><input type="checkbox" value="8"> Agosto</label>
+                <label><input type="checkbox" value="9"> Septiembre</label>
+                <label><input type="checkbox" value="10"> Octubre</label>
+                <label><input type="checkbox" value="11"> Noviembre</label>
+                <label><input type="checkbox" value="12"> Diciembre</label>
+              </fieldset>
+              <label for="slashOrder">Orden de día y mes en fechas con barras</label>
+              <select id="slashOrder"><option value="dmy">Día/mes/año</option><option value="mdy">Mes/día/año</option></select>
+              <label><input type="checkbox" id="reflowDates541"> Ampliar fechas escritas si hay espacio</label>
+              <p class="muted">Se aprovechan los espacios de la fecha sin reducir el tamaño de letra. Si hace falta y hay espacio, se desplazan la hora y el detalle de la misma línea. Comprueba el resultado en «Antes y después».</p>
+              <details class="options" id="previewRules"><summary>Vista previa de reglas y propuestas de calendario</summary><ul id="presetPreview" class="paths"></ul></details>
+              <p class="muted">Las propuestas de ajuste al último día son informativas, no reglas de escritura. Las reglas solo se aplican a fechas completas en campos editables. Se conservan los períodos y las referencias históricas.</p>
+            </div>
+            <fieldset id="targetMonthGrid"><legend>Mes de destino</legend>
+              <label><input type="radio" name="targetMonth" value="1"> Enero</label>
+              <label><input type="radio" name="targetMonth" value="2"> Febrero</label>
+              <label><input type="radio" name="targetMonth" value="3"> Marzo</label>
+              <label><input type="radio" name="targetMonth" value="4"> Abril</label>
+              <label><input type="radio" name="targetMonth" value="5"> Mayo</label>
+              <label><input type="radio" name="targetMonth" value="6"> Junio</label>
+              <label><input type="radio" name="targetMonth" value="7"> Julio</label>
+              <label><input type="radio" name="targetMonth" value="8"> Agosto</label>
+              <label><input type="radio" name="targetMonth" value="9"> Septiembre</label>
+              <label><input type="radio" name="targetMonth" value="10"> Octubre</label>
+              <label><input type="radio" name="targetMonth" value="11"> Noviembre</label>
+              <label><input type="radio" name="targetMonth" value="12"> Diciembre</label>
+            </fieldset>
+            <div id="manualDateFormat">
+              <label for="reviewOrder">Formato de fecha para la revisión</label>
+              <select id="reviewOrder"><option value="auto">Automático · revisar fechas ambiguas</option><option value="dmy">Día/mes/año</option><option value="mdy">Mes/día/año</option></select>
+            </div>
+          </details><details class="options"><summary>Herramientas avanzadas</summary>          <details class="options" id="calendarPlanner51">
+            <summary>Calendario dinámico · simulador de planificación</summary>
+            <p class="muted">Solo para fechas de planificación y ejemplos ficticios. No modifica PDF, no crea reglas de edición y no cambia fechas de atención real.</p>
+            <label for="cal51Input">Fechas (una por línea)</label>
+            <textarea id="cal51Input" rows="4" maxlength="100000" style="width:100%" placeholder="31/08/2026"></textarea>
+            <div class="year-fields">
+              <label>Año de destino<input id="cal51Year" type="number" min="1" max="9999" step="1" value="2026"></label>
+              <label>Mes de destino<select id="cal51Month"></select></label>
+            </div>
+            <label for="cal51Order">Orden de fechas numéricas</label>
+            <select id="cal51Order"><option value="auto">Automático (revisar ambiguas)</option><option value="dmy">Día/mes/año</option><option value="mdy">Mes/día/año</option></select>
+            <label for="cal51Policy">Política de ajuste</label>
+            <select id="cal51Policy"><option value="strict">Estricto · conservar día o bloquear</option><option value="adaptive">Adaptativo · último día válido si es necesario</option><option value="manual">Manual · indicar día</option></select>
+            <label>Día manual<input id="cal51Day" type="number" min="1" max="31" step="1" disabled></label>
+            <button class="button secondary compact" type="button" id="cal51Run">Simular fechas</button>
+            <div id="cal51Results" role="status" aria-live="polite"></div>
+          </details>
+          <details class="options" id="layoutLab52">
+            <summary>Geometría y distribución · laboratorio de plantillas</summary>
+            <p class="muted">Simulación de una plantilla ficticia nueva. Utiliza medidas de ejemplo, no lee ni altera PDF y no redistribuye contenido de registros existentes. Los bloqueos del modo fiel se mantienen.</p>
+            <label for="layout52Width">Ancho total de la plantilla de ejemplo (pt)</label>
+            <input id="layout52Width" type="number" min="0" max="600" step="0.01" value="146.76">
+            <p id="layout52Result" role="status" aria-live="polite"></p>
+          </details></details>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        </section>
+      </div>
+      <section class="panel results" id="resultsCard" aria-labelledby="resultTitle">
+        <div class="panel-heading">
+          <h2 id="resultTitle">Resumen</h2><span id="mode46">Automático</span>
+        </div>
+        <dl class="metrics" aria-label="Resumen del lote">
+          <div><dt>PDF</dt><dd id="pdfCount">0</dd></div>
+          <div><dt>Carpetas</dt><dd id="folderCount">0</dd></div>
+          <div><dt>Cambios</dt><dd id="pairCount">0</dd></div>
+        </dl>
+        <button class="button secondary full" id="previewBatchBtn" type="button" disabled>Escanear</button>
+
+
+        <button class="button primary full" id="runBtn" type="button" disabled>Aplicar cambios</button>
+
+        <div class="flow46" id="flow46" hidden aria-hidden="true">
+          <span id="flow46preflight">Analizar</span>
+          <span id="flow46edit">Editar</span>
+          <span id="flow46read">Revisar</span>
+          <span id="flow46apply">Corregir</span>
+          <span id="flow46zip">ZIP</span>
+        </div>
+        <p class="muted result-status" id="runStatus" role="status" aria-live="polite">Carga tus PDF y añade los reemplazos.</p>
+        <details class="options" id="previewBatchBox" hidden><summary id="previewBatchSummary">Coincidencias de la vista previa</summary><p id="stats55"></p><p class="muted">Preanálisis de todas las páginas legibles: fuente, anchura y espacio disponible. Las mediciones son estimaciones; la edición y verificación final siguen siendo independientes. Los escaneos requieren revisión.</p><ul class="paths" id="previewBatchList"></ul></details>
+        <progress id="progress" max="100" value="0" aria-label="Progreso del lote" hidden></progress>
+        <details id="health50" class="health50" hidden>
+<summary>Detalles del proceso</summary>
+          <p id="healthStage50" class="health-stage"></p>
+          <p id="healthStats50"></p><p id="healthResources50"></p><p id="healthResults50"></p><p id="healthTimes50"></p>
+
+        </details>          <button type="button" id="cancel50" class="button secondary full" hidden>Cancelar antes de exportar</button>
+        <div id="outcome46" hidden>
+          <p id="counts46"></p>
+          <p id="audit46"></p>
+          <p id="pending46" hidden></p>
+        </div>
+        <div id="readyHost"></div>
+        <button class="button secondary full" id="zipBtn" type="button" disabled hidden>Descargar ZIP completo</button>
+        <div id="resultList" class="result-list" role="region" aria-label="Resultados por estado" tabindex="0" hidden></div>
+        <details id="tools46">
+          <summary>Opciones y revisión manual</summary>
+          <div class="prefs46">
+            <h3>Al aplicar reemplazos</h3>
+            <label><input type="checkbox" id="repair46" checked> Corregir pendientes del informe</label>
+            <p>El editor aplica solo las correcciones que puede confirmar en el PDF. Las demás quedan pendientes de revisión manual.</p>
+            <label><input type="checkbox" id="zip46" checked> Descargar el ZIP al terminar</label>
+            <p>Incluye las carpetas y las imágenes de antes y después. Puedes desactivarlo si prefieres revisar primero.</p>
+            <label><input type="checkbox" id="alignHeader43"> Alinear fecha y hora al cambiar la fecha</label>
+            <p>Solo alinea los encabezados de última evolución cuya fecha se sustituye. El ingreso y el nacimiento se conservan.</p>
+          </div>
+          <section class="manual46" aria-labelledby="reviewEntryTitle">
+            <h3 id="reviewEntryTitle">Revisión de fechas</h3>
+            <p class="muted" id="reviewScope"></p>
+            <button id="reviewBtn" type="button" class="button secondary full" disabled>Realizar revisión</button>
+            <button id="resumeReview" type="button" class="quiet" hidden>Volver al informe</button>
+            <p class="muted" id="reviewStatus" role="status"></p>
+            <button type="button" class="button secondary full" id="spacing43" disabled>Ajustar solo espacios</button>
+            <p>Conserva las fechas y parte del último resultado disponible.</p>
+          </section>
+          <div class="manual46" id="reportReader45">
+            <h3>Regla 5 · Revisar pendientes</h3>
+            <button class="button secondary full" type="button" id="currentReport45" disabled>Revisar informe actual</button>
+            <button class="quiet" type="button" id="readReport45">Leer informe PDF o JSON</button>
+            <input id="readReportFile45" type="file" accept=".pdf,.json" hidden>
+            <p>Para retomar un informe de la versión 4.5 o 4.6, carga sus PDF de salida o el ZIP y usa las mismas reglas.</p>
+            <p id="readReportStatus45" role="status" hidden></p>
+          </div>
+          <div class="manual46">
+            <h3>Informes y ubicación</h3>
+            <form id="locateForm" hidden>
+              <label for="locateNumber">Buscar por número de PDF</label>
+              <div class="locate-controls">
+                <input id="locateNumber" type="text" inputmode="numeric" autocomplete="off" placeholder="N.º del informe" maxlength="10">
+                <button id="locateBtn" class="button secondary compact" type="submit">Localizar</button>
+              </div>
+              <p id="locateNote" role="status" class="muted"></p>
+            </form>
+            <button class="button secondary full" id="diagnosticPdfBtn" type="button" disabled>Descargar informe PDF</button>
+            <button class="quiet" id="diagnosticBtn" type="button" disabled>Diagnóstico técnico (JSON)</button>
+            <p>Los informes omiten nombres, rutas y contenido de los PDF.</p>
+            <p id="reportStatus" role="status" hidden></p>
+          </div>
+        </details>
+      </section>
+    </div>
+  </main>
+  <section id="reviewView" class="shell" hidden aria-labelledby="rvTitle">
+  <div class="rv-back">
+    <button type="button" id="rvBack" class="quiet">← Volver a Reemplazos</button>
+    <span id="rvSource"></span>
+  </div>
+  <div class="rv-head">
+    <div><h1 id="rvTitle" tabindex="-1">Revisión de fechas</h1><p id="rvScope"></p></div>
+    <div class="actions">
+      <button class="button secondary compact" type="button" id="rvPrint">Imprimir sección</button>
+      <button class="button secondary compact" type="button" id="rvZip" hidden>Descargar ZIP completo</button>
+    </div>
+  </div>
+  <div class="rv-metrics" id="rvSummary"></div>
+  <section class="rv-choose" aria-label="Selección de sugerencias">
+    <div class="rv-actions">
+      <button id="rvAll" type="button" class="button secondary">Seleccionar todas las sugeridas</button>
+      <button id="rvNone" type="button" class="quiet">Desmarcar</button>
+      <strong id="rvTally" aria-live="polite"></strong>
+      <button id="rvApply" type="button" class="button primary">Aplicar seleccionadas</button>
+    </div>
+    <p>La selección incluye todas las páginas, incluso con filtros activos. Las fechas dudosas y los campos protegidos quedan fuera. Los cambios se aplican en copias.</p>
+    <p id="rvNotice" role="status" aria-live="polite"></p><div id="rvReadyHost"></div>
+  </section>
+  <nav id="rvTabs" aria-label="Secciones del informe"></nav>
+  <section class="rv-panel" aria-labelledby="rvSection">
+    <div class="rv-top">
+      <div><h2 id="rvSection"></h2><p id="rvExplain"></p></div>
+      <div class="rv-search"><input type="search" id="rvQuery" aria-label="Buscar en la sección" placeholder="Código, carpeta, PDF o fecha"><button class="quiet" type="button" id="rvClear">Limpiar</button></div>
+    </div>
+    <div class="rv-pages">
+      <span id="rvCount" role="status"></span>
+      <div class="actions"><button type="button" id="rvPrev" class="quiet">‹ Anterior</button><span id="rvNumber"></span><button type="button" id="rvNext" class="quiet">Siguiente ›</button></div>
+    </div>
+    <div id="rvScroll" tabindex="0" role="region" aria-label="Fechas y comparaciones">
+      <table class="rv-table">
+        <thead><tr><th>Código</th><th>Carpeta y PDF</th><th>Página</th><th>Campo y fecha</th><th>Referencia o destino</th><th>Resultado y acción</th></tr></thead>
+        <tbody id="rvRows"></tbody>
+      </table>
+      <p id="rvEmpty" hidden>No hay registros en esta sección.</p>
+    </div>
+    <p class="rv-help">Pulsa el número de página para ver el documento o comparar el original y la copia. Cada sección cuenta archivos distintos.</p>
+  </section>
+  <p class="rv-help">La revisión utiliza el texto disponible en cada PDF. Comprueba las páginas con imágenes en «Sin verificar». Si cambias los archivos o las reglas, tendrás que repetir la revisión.</p>
+</section>
+
+  <dialog id="comparison" aria-labelledby="compareTitle">
+    <form method="dialog"><button class="quiet" autofocus>Cerrar</button></form>
+    <h2 id="compareTitle">Antes y después</h2>
+    <p id="comparePath"></p>
+    <label>Vista <select id="compareLocation"></select></label>
+    <label>Zoom <select id="compareZoom" disabled>
+      <option value="1">100 % · Ajustar al ancho</option><option value="1.5">150 %</option>
+      <option value="2">200 %</option><option value="3">300 %</option><option value="4">400 %</option>
+    </select></label>
+    <p id="compareMessage" role="status"></p>
+    <div class="compare-panes">
+      <figure><figcaption>Antes · Original</figcaption><div class="compare-scroll" tabindex="0" role="region" aria-label="Vista del original"><canvas id="compareBefore"></canvas></div></figure>
+      <figure><figcaption>Después · PDF de salida</figcaption><div class="compare-scroll" tabindex="0" role="region" aria-label="Vista del resultado"><canvas id="compareAfter"></canvas></div></figure>
+    </div>
+  </dialog>
+  <footer class="shell footer">
+<p>EditorPDF 5.5.1 · Juan Pablo S.R</p><details><summary>Privacidad y firmas</summary>    <p>Procesamiento local, incluido el OCR en español. Los PDF con indicios de firma se conservan sin modificar. La aplicación no valida firmas digitales.</p></details>
+    <button class="quiet" id="downloadToolBtn" type="button">Guardar aplicación</button>
+  </footer>
+{{ASSETS}}<script>
+{{JS}}</script>
+</body>
+</html>

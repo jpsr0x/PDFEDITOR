@@ -1,0 +1,1893 @@
+diff --git a/LEEME.md b/LEEME.md
+index 6cc9b05..70624b4 100644
+--- a/LEEME.md
++++ b/LEEME.md
+@@ -1,33 +1,41 @@
+-# EditorPDF 5.4.1
++# EditorPDF 5.5.1
+ 
+-Versión de prueba basada en el código suministrado de EditorPDF 5.4.0. Abre `index.html` tras extraer la carpeta completa. El archivo `alternativa/EditorPDF-5.4.1.html` contiene la aplicación y las bibliotecas en un solo HTML. El uso ordinario no requiere instalar paquetes ni enviar los PDF a un servidor.
++Abre el HTML autónomo en un navegador de escritorio. Funciona localmente, sin subir documentos. Esta revisión parte de la aplicación 5.5.0 suministrada. El paquete 5.4.1 aportó la estructura modular, las bibliotecas y las pruebas anteriores. La reconstrucción de 5.5.0 coincidió byte por byte con el HTML de entrada antes de aplicar los cambios.
+ 
+-## Repetir el cambio de agosto a diciembre de 2026
++## Conservar el diseño
+ 
+-1. Carga los originales y elige **Reglas mensuales de fechas**.
+-2. Selecciona agosto como único mes de origen, diciembre como destino, año 2026 en ambos campos y el orden **Día/mes/año**.
+-3. Activa **Ampliar fechas escritas si hay espacio**. Esta opción se inicia desmarcada. El modo Fiel conserva el tamaño de letra. La opción permite desplazar la hora y el detalle de una misma línea si se comprueba espacio libre.
+-4. Escanea el lote, comprueba el plan y aplica los reemplazos. Si cambias archivos o reglas, vuelve a escanear.
+-5. Comprueba los avisos en **Antes y después**. Para los cinco originales del ensayo se esperan 31 sustituciones en 12 páginas y dos documentos con aviso visual. Sin la ampliación, Fiel conserva íntegro el documento con las dos fechas largas y realiza 29 cambios.
++1. Carga los originales, indica las sustituciones y deja seleccionado **Fiel**. La alineación y la ampliación de fechas se inician desactivadas.
++2. Escanea el lote. El análisis distingue coincidencias literales y candidatos medidos. Los campos protegidos, las fechas fragmentadas y el espacio disponible pueden afectar al total aplicable.
++3. Aplica la regla. En **Antes y después**, revisa la página completa y los cambios concretos. Al corregir una segunda vez, la comparación sigue partiendo del original.
++4. Si el cambio no cabe, consulta el aviso. Para fechas escritas, **Ampliar fechas escritas si hay espacio** permite ajustar espacios y, si hace falta, desplazar la hora y el detalle de esa línea. **Alinear fecha y hora al cambiar la fecha** afecta solo a las cabeceras editadas. **Ajustar solo espacios** es una operación explícita independiente.
+ 
+-Las fechas de nacimiento, los ingresos y las referencias históricas conservan sus protecciones. El simulador de calendario permite ensayar otras políticas. El reemplazo mensual sigue exigiendo que exista el día en destino. Los porcentajes de Adaptativo se aplican al texto ordinario que cumple las condiciones de la versión 5.4.0.
++Los archivos sin sustituciones ni ajustes se conservan byte por byte. Un PDF editado puede cambiar de tamaño e identificador interno. El editor verifica contenido, geometría, elementos del documento y píxeles fuera de las zonas de edición. Los avisos de tipografía, ampliación, OCR y orden de lectura requieren revisión visual. Los ZIP exportados pueden incluir imágenes y datos de los documentos.
+ 
+-## Código y pruebas
++## Construcción y pruebas
+ 
+-En `codigo-fuente` se encuentran el código de `src`, las bibliotecas locales de `assets`, las pruebas de `tests` y los registros de `QA`. Las evidencias antiguas corresponden a sus versiones originales. Desde esa carpeta, con Python 3.10 o superior, puedes reconstruir ambos formatos.
++Desde la raíz de este paquete, con Python 3.10 o superior, ejecuta uno o ambos comandos. El primero genera `Editor PDF 5.5.1.html`. El segundo genera `portable/index.html` y sus archivos locales.
+ 
+ ```sh
+-python build.py
+-python build_linked.py portable
++python3 -B build.py
++python3 -B build_linked.py portable
+ ```
+ 
+-El primer comando crea `Editor PDF 5.4.1.html`. El segundo crea `portable/index.html` y sus motores. Para probar el proyecto completo en Linux, usa Node.js, Python, Playwright, Chromium en /usr/bin/chromium, PyMuPDF, ReportLab, Pillow y Poppler. El verificador adicional del lote real requiere NumPy. No ejecutes Python con las aserciones desactivadas.
++La batería se ejecuta en Linux con Node.js, Chromium, Python, Playwright, PyMuPDF, ReportLab, Pillow y Poppler. Algunas pruebas buscan Chromium en `/usr/bin/chromium`. El navegador Firefox se instala mediante Playwright si se quiere repetir ese control adicional. El verificador de los cinco ejemplos requiere NumPy. Usa Python con las aserciones activadas.
+ 
+ ```sh
+-python tests/run_541.py --cantidad 1000 --registro resultados
+-python tests/check_month_541.py ruta/a/originales ruta/a/copias
++python3 -B tests/run_541.py --cantidad 2000 --registro resultados
++python3 -B tests/test_input_output.py --browser firefox --captures vistas
+ ```
+ 
+-La primera orden solo usa archivos sintéticos y crea una carpeta temporal para las salidas. La segunda es opcional y específica para el lote de aceptación. Admite el sufijo de las copias entregadas. Se deben extraer primero los cinco PDF en una carpeta independiente. No uses originales y copias mezclados.
++El nombre del ejecutor histórico se conserva por compatibilidad. La batería reconstruye ambos formatos y usa documentos sintéticos. Incluye `test_matrix_551.py` con 46 entradas y 12 reglas. Para elegir el ejecutable de Poppler se admite la variable `PDFTOPPM`. Debe contar con fuentes compatibles con Helvetica, Times y Courier. La comparación usa la zona visible del PDF con `-cropbox`.
+ 
+-Los ZIP generados por la interfaz contienen información de los documentos e imágenes de comparación. No los compartas como si fueran diagnósticos anónimos. El informe de versión detalla el alcance de las pruebas y los límites de compatibilidad.
++## Repetir la comparación de los cinco ejemplos
++
++Esta prueba específica usa cinco PDF de nueve páginas en total. El paquete no incluye esos documentos. Trabaja con copias y mantén los mismos nombres y rutas relativas en las carpetas de entrada y salida. Usa la regla mensual de agosto a diciembre de 2026, el orden día/mes/año y el modo Fiel. Extrae de cada ZIP únicamente los PDF de salida. Repite con la ampliación de fechas activada para la última orden.
++
++```sh
++python3 -B tests/check_month_551.py originales salida_fiel
++python3 -B tests/check_month_551.py originales salida_ampliada --ampliar
++```
++
++El verificador calcula el resultado esperado a partir de la entrada, comprueba los días de la semana, mantiene las fechas de generación y compara con dos motores a 216 ppp. Solo imprime recuentos. El antiguo `check_month_541.py` corresponde a otro lote de doce páginas.
+diff --git a/build.py b/build.py
+index d138121..b03a5ab 100644
+--- a/build.py
++++ b/build.py
+@@ -28,5 +28,5 @@ def assemble():
+ 
+ if __name__ == "__main__":
+-    output = ROOT / "Editor PDF 5.4.1.html"
++    output = ROOT / "Editor PDF 5.5.1.html"
+     output.write_bytes(assemble())
+     print(f"{output.name} · {output.stat().st_size:,} bytes")
+diff --git a/build_linked.py b/build_linked.py
+index ec380a2..a647cad 100644
+--- a/build_linked.py
++++ b/build_linked.py
+@@ -18,5 +18,5 @@ class ScriptCollector(HTMLParser):
+ 
+ def wrapper(items, guard=''):
+-    prefix='''// EditorPDF 5.4.1 — componente local generado a partir de src/assets.
++    prefix='''// EditorPDF 5.5.1 — componente local generado a partir de src/assets.
+ (()=>{const anchor=document.currentScript;
+ const insert=(content,type,id)=>{const script=document.createElement('script');if(type)script.type=type;if(id)script.id=id;script.textContent=content;anchor.before(script);};
+diff --git a/src/archives.js b/src/archives.js
+index a490af2..f470359 100644
+--- a/src/archives.js
++++ b/src/archives.js
+@@ -79,4 +79,10 @@ function checkZipDirectory(buffer, budget) {
+ }
+ 
++// El tamaño correcto no descarta daños en una entrada. Comprobar el CRC
++// durante la extracción diferida, sin descomprimir el lote entero en memoria.
++const zipCrcTable = Uint32Array.from({length:256},(_,i)=>{
++  for (let bit=0;bit<8;bit++) i=(i>>>1)^((i&1)?0xedb88320:0);
++  return i;
++});
+ function readZipBlob(item, bytes) {
+   // Mantener la lectura diferida y detener el flujo antes de acumular más de lo declarado.
+@@ -84,5 +90,5 @@ function readZipBlob(item, bytes) {
+     const stream = item.internalStream('uint8array');
+     const chunks = [];
+-    let size = 0;
++    let size = 0, crc = -1;
+     const mismatch = new Error('El tamaño extraído del ZIP no coincide con el declarado.');
+     stream.on('data', chunk => {
+@@ -94,4 +100,5 @@ function readZipBlob(item, bytes) {
+         return;
+       }
++      for (let i=0;i<chunk.length;i++) crc=(crc>>>8)^zipCrcTable[(crc^chunk[i])&255];
+       chunks.push(chunk);
+     }).on('error', error => {
+@@ -99,4 +106,7 @@ function readZipBlob(item, bytes) {
+     }).on('end', () => {
+       if (size !== bytes) return reject(mismatch);
++      if (item._data.crc32!=null && (crc^(-1))!==(item._data.crc32|0)) {
++        return reject(new Error('El CRC no coincide. La entrada del ZIP está dañada.'));
++      }
+       try { resolve(new Blob(chunks)); } catch (error) { reject(error); }
+     }).resume();
+diff --git a/src/batch.js b/src/batch.js
+index 112bfe0..b8cecca 100644
+--- a/src/batch.js
++++ b/src/batch.js
+@@ -197,5 +197,5 @@ async function runBatch(onlySpacing=false) {
+       scan=approved.scan;
+       for(const r of scan.results.values()){flow.recordScan(r);flow.check();}
+-      renderPreflight49(scan);
++      renderPreflight49(scan,byId('previewBatchBox').open);
+       job.preflight=scan.results;
+       step46('edit','Preanálisis terminado. Aplicando y verificando copias…',20);
+@@ -221,5 +221,11 @@ async function runBatch(onlySpacing=false) {
+           if(prior){
+             if(result.verification.status==='failed'){prior.retryMessage='No se pudo verificar el ajuste de espacios. Se conserva la copia previa';result=prior;}else if(!result.matches&&!result.verification?.pages.length)result=prior;
+-            else combineCorrections(prior,result,true);
++            else {
++              try {await combineCorrections(prior,result,true);}
++              catch {
++                prior.retryMessage='El ajuste final no superó la comparación con el original. Se conserva la copia previa';
++                result=prior;
++              }
++            }
+           }
+         }
+diff --git a/src/comparison.js b/src/comparison.js
+index 70b0d36..db0ae8d 100644
+--- a/src/comparison.js
++++ b/src/comparison.js
+@@ -1,2 +1,7 @@
++function comparisonBounds(a,b) {
++  if (!a || !b) return a||b;
++  return a.map((v,i)=>i<2?Math.min(v,b[i]):Math.max(v,b[i]));
++}
++
+ function renderComparison(doc, point, targetWidth, mupdf, consume) {
+   let page, pix, device;
+@@ -4,7 +9,8 @@ function renderComparison(doc, point, targetWidth, mupdf, consume) {
+     page = doc.loadPage(point.page - 1);
+     const [l,t,r,b] = page.getBounds();
+-    const crop = point.preview || point.box;
+-    const bounds = crop ? [Math.max(l,crop[0]-40),Math.max(t,crop[1]-16),
+-      Math.min(r,crop[2]+64),Math.min(b,crop[3]+16)] : [l,t,r,b];
++    const crop = comparisonBounds(point.preview,point.box);
++    const pad = crop ? Math.max(16,Math.min(36,crop[3]-crop[1]+12)) : 0;
++    const bounds = crop ? [Math.max(l,crop[0]-40),Math.max(t,crop[1]-pad),
++      Math.min(r,crop[2]+64),Math.min(b,crop[3]+pad)] : [l,t,r,b];
+     const width = Math.max(1,bounds[2]-bounds[0]);
+     const displayScale = targetWidth / width;
+diff --git a/src/controls.js b/src/controls.js
+index f83e3a2..b594bc5 100644
+--- a/src/controls.js
++++ b/src/controls.js
+@@ -360,7 +360,14 @@ function refreshResults(job) {
+ }
+ 
+-function combineCorrections(previous, next, spacingPass=false) {
++async function combineCorrections(previous, next, spacingPass=false) {
+   const prior = previous.verification;
+   const check = next.verification;
++  if(previous.matches && next.matches) {
++    const {default:mu}=await mupdfModule;
++    const final=await verifyCombinedOutput(await previous.originalFile.arrayBuffer(),await next.blob.arrayBuffer(),
++      prior.pageCount,[...previous.edits,...next.edits],mu);
++    if(final.status!=='verified')throw Error('La copia final difiere del original fuera de las ediciones verificadas.');
++    check.checkedPages=final.checkedPages;
++  }
+   if(previous.rule5&&next.rule5&&next.rule5.status==='checked'&&previous.rule5.status==='repaired')next.rule5=previous.rule5;
+   next.originalFile = previous.originalFile || next.originalFile;
+@@ -427,8 +434,9 @@ async function correctPending(state, path, useCompatible47=false) {
+           previous.retryMessage = 'Revisado sin cambios adicionales';
+         } else {
+-          added += next.matches;
+-          if (next.matches) corrected++;
++          const count=next.matches;
+           next.retryMessage = next.matches ? 'Corrección aplicada y comprobada' : 'Revisado sin cambios adicionales';
+-          combineCorrections(previous, next,job.onlySpacing);
++          await combineCorrections(previous, next,job.onlySpacing);
++          added += count;
++          if (count) corrected++;
+           if(useCompatible47&&next.matches&&next.verification.pages.some(t=>t.code==='FONT_REVIEW_47')){
+             next.verification.pages=next.verification.pages.filter(t=>t.code!=='FONT_MISSING_47'||!next.verification.pages.some(u=>u.code==='FONT_REVIEW_47'&&u.page===t.page));
+diff --git a/src/date-streams541.js b/src/date-streams541.js
+index e7c9a64..0a8532a 100644
+--- a/src/date-streams541.js
++++ b/src/date-streams541.js
+@@ -24,5 +24,5 @@ const DateStreams541 = (()=>{
+               width: (s,z) => [...s].reduce((a,c)=>a+font.widthOfTextAtSize(c,z),0)};
+     }
+-    if (enc !== '/Identity-H' || !/^[A-Z]{6}\+ArialMT$/.test(base)) return;
++    if (enc !== '/Identity-H' || !/^[A-Z]{6}\+Arial(?:-Bold)?MT$/.test(base)) return;
+     const cmap = campo(obj,'ToUnicode');
+     if (!(cmap instanceof PDFRawStream)) return;
+@@ -44,6 +44,15 @@ const DateStreams541 = (()=>{
+       return campo(cid,'DW')?.asNumber() ?? 1000;
+     };
+-    for (const code of map.keys()) if (width(parseInt(code,16))!==556) return;
+-    return {key,base,cid:true,decode: h=>h.length%4?'?':h.match(/..../g).map(c=>map.get(c.toLowerCase())??'?').join(''),
++    const digits=new Map();
++    for (const [code,digit] of map) {
++      if (width(parseInt(code,16))!==556) return;
++      digits.set(digit,digits.has(digit)?null:code);
++    }
++    const descriptor=campo(cid,'FontDescriptor');
++    const metrics=['Ascent','Descent','CapHeight','FontBBox','StemV','Flags','ItalicAngle','FontWeight'].map(k=>campo(descriptor,k));
++    const signature=campo(descriptor,'FontFile2') instanceof PDFRawStream &&
++      String(campo(cid,'CIDToGIDMap'))==='/Identity' && metrics.every(Boolean)
++      ? [base.slice(7),...metrics].join('|') : null;
++    return {key,base,cid:true,digits,signature,decode: h=>h.length%4?'?':h.match(/..../g).map(c=>map.get(c.toLowerCase())??'?').join(''),
+             width: (s,z)=>s.length*0.556*z};
+   }
+@@ -51,5 +60,5 @@ const DateStreams541 = (()=>{
+   // Cada campo debe estar en un flujo aislado y fijar el estado de texto.
+   // Si hay una matriz, recorte, imagen u operador desconocido se omite TODO el flujo.
+-  function bloques(page, stream) {
++  function bloques(fontFor, stream) {
+     if (!(stream instanceof PDFRawStream)) return [];
+     // El límite de estos bloques se añade al del archivo de entrada.
+@@ -57,8 +66,9 @@ const DateStreams541 = (()=>{
+     const data = leer(stream);
+     if (data.length>262144 || /[^\x09\x0a\x0d\x20-\x7e]/.test(data)) return [];
+-    const tokens = data.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+     const records = [];
+-    let state=0, font=null, size=0, color='', pos=null, first=0, explicit=false;
+-    for (const op of tokens) {
++    let state=0, font=null, size=0, color='', pos=null, first=0, explicit=false, matrix;
++    for (const line of data.matchAll(/[^\r\n]+/g)) {
++      const op=line[0].trim();
++      if (!op) continue;
+       if (state===0 && op==='q') {state=1; continue;}
+       if (state===1 && op==='BT') {state=2; first=records.length; font=null; color=''; explicit=false; continue;}
+@@ -70,5 +80,5 @@ const DateStreams541 = (()=>{
+       let m;
+       if ((m=/^\/([A-Za-z0-9_+-]+) ([0-9.]+) Tf$/.exec(op))) {
+-        font=fuente(page,m[1]); size=+m[2];
++        font=fontFor(m[1]); size=+m[2];
+         if (!font || !(size>0 && size<=144)) return [];
+       } else if (/^(?:[0-9.]+ ){3}rg$/.test(op)) color=op;
+@@ -76,4 +86,5 @@ const DateStreams541 = (()=>{
+         pos=[+m[1],+m[2]];
+         if (!pos.every(Number.isFinite)) return [];
++        matrix={start:line.index+line[0].indexOf(op),op};
+       } else if (/^(?:<(?:[a-f\d]{2})+> Tj|\[(?:\s*<(?:[a-f\d]{2})+>\s*)+\] TJ)$/i.test(op) && pos && font && color) {
+         const raw=[...op.matchAll(/<([0-9a-f]+)>/gi)].map(m=>m[1]).join('');
+@@ -81,5 +92,6 @@ const DateStreams541 = (()=>{
+         if (text.includes('?') || /[\x00-\x1f\x7f-\x9f]/.test(text)) return [];
+         const [x,y]=pos;
+-        records.push({font,size,color,x,y,text,raw,explicit,end:x+font.width(text,size)});
++        const start=line.index+line[0].indexOf(op);
++        records.push({font,size,color,x,y,text,raw,explicit,end:x+font.width(text,size),start,op,matrix});
+         pos=null;
+       } else return [];
+@@ -87,18 +99,9 @@ const DateStreams541 = (()=>{
+     return !state ? records : [];
+   }
+-  function emitir(rows) {
+-    const output=['q','BT','0 Tc 0 Tw 100 Tz','0 Tr'];
+-    for (const r of rows) {
+-      output.push('/'+r.font.key+' '+nfmt(r.size)+' Tf',r.color,
+-        '1 0 0 1 '+nfmt(r.x)+' '+nfmt(r.y)+' Tm','<'+r.raw+'> Tj');
+-    }
+-    output.push('ET','Q','');
+-    return output.join('\n');
+-  }
+   const compacto = s => s.replace(/\s+/gu,'');
+   const near = (x,y) => Math.abs(x-y)<0.055;
+   const numerica = s => /^(?:\d{2}[-/.]\d{2}[-/.]\d{4}|\d{4}[-/.]\d{2}[-/.]\d{2})$/.test(s);
+ 
+-  // Solo reagrupar operandos completos cuya posición, texto y fuente coinciden
++  // Solo modificar operandos completos cuya posición, texto y fuente coinciden
+   // con los glifos ya aprobados. No se usa una sustitución global de bytes.
+   function match(parts, glyphs, height) {
+@@ -117,24 +120,48 @@ const DateStreams541 = (()=>{
+     return n===glyphs.length;
+   }
+-  function number(run,parts) {
++  function number(run,parts,all) {
+     if (!numerica(run.text) || !numerica(run.source) || run.text.length!==run.source.length ||
+         parts.map(p=>p.text).join('')!==run.source || parts.some((p,j)=>j&&!near(p.x,parts[j-1].end))) return;
+-    const normal=parts.find(p=>!p.font.cid)?.font;
+-    if (!normal) return;
+-    const expectedFonts541=[], target=[];
+-    let k=0;
++    const fallback=parts.find(p=>!p.font.cid)?.font;
++    if (!fallback || !(runTypographyIsUniform(run) || mixedNumber47(run))) return;
++    const expectedFonts541=[], pieces=new Map();
++    let k=0,alternate541=false;
+     for (const p of parts) {
+       const text=run.text.slice(k,k+p.text.length); k+=text.length;
+-      const font=p.text===text||!p.font.cid?p.font:normal;
+-      if (!near(font.width(text,p.size),p.end-p.x)) return;
+-      target.push({...p,text,font,raw:p.text===text?p.raw:hex(text)});
+-      expectedFonts541.push(...Array(text.length).fill(font.base));
++      if (!p.font.cid || p.text===text) {
++        if (!near(p.font.width(text,p.size),p.end-p.x)) return;
++        if (p.text!==text) pieces.set(p,[{...p,text,raw:hex(text)}]);
++        expectedFonts541.push(...Array(text.length).fill(p.font.base));
++        continue;
++      }
++      // Un operando puede incluir cifras de día, mes y año. Conservar cada CID
++      // intacto y usar otra fuente solo en cifras sin código propio comprobado.
++      const target=[];
++      let x=p.x;
++      for (const [i,c] of [...text].entries()) {
++        if (!/\d/.test(c)) return;
++        let code=c===p.text[i]?p.raw.slice(i*4,i*4+4):p.font.digits.get(c);
++        let font=p.font;
++        if (!code) {
++          // Preferir un subconjunto de la misma tipografía usado en la página
++          // con las mismas métricas y una asignación explícita para la cifra.
++          const other=font.signature && all.find(t=>t.font.signature===font.signature && t.font.digits.get(c));
++          font=other?other.font:fallback;
++          code=font.digits?.get(c);
++          alternate541=true;
++        }
++        const end=x+font.width(c,p.size);
++        target.push({...p,x,end,text:c,font,raw:code||hex(c)});
++        expectedFonts541.push(font.base);
++        x=end;
++      }
++      if (!near(x,p.end)) return;
++      pieces.set(p,target);
+     }
+-    const alternate541=target.some((p,i)=>p.font.base!==parts[i].font.base);
+-    return {target,expectedFonts541,alternate541};
++    if (pieces.size) return {pieces,expectedFonts541,alternate541};
+   }
+   function written(run,parts,lines,height) {
+     if (!byId('reflowDates541')?.checked || byId('ruleBlock').value!=='months' ||
+-        !runTypographyIsUniform(run) || parts.some(p=>p.font.cid)) return;
++        !(runTypographyIsUniform(run) || mixedNumber47(run))) return;
+     const words=run.text.split(' '), a=parts[0];
+     if (parts.length!==6 || words.length!==6 || !/^[A-Za-zÁÉÍÓÚáéíóú]+,$/.test(words[0]) ||
+@@ -144,6 +171,7 @@ const DateStreams541 = (()=>{
+     const tail=row.slice(first), suffix=tail.slice(parts.length);
+     if (!suffix.length || parts.some((p,j)=>p!==tail[j]) ||
+-        tail.some((p,j)=>p.font.key!==a.font.key || p.size!==a.size || p.color!==a.color ||
+-          !near(p.y,a.y) || (j && (p.x-tail[j-1].end<0.12*p.size || p.x-tail[j-1].end>0.6*p.size)))) return;
++        tail.some((p,j)=>(p.font.cid ? p.text!==words[j] : p.font.key!==a.font.key) ||
++          p.size!==a.size || p.color!==a.color || !near(p.y,a.y) ||
++          (j && (p.x-tail[j-1].end<0.12*p.size || p.x-tail[j-1].end>0.9*p.size)))) return;
+     // Hora vinculada y, opcionalmente, detalle delimitado de la misma línea.
+     // No mover columnas ni una segunda fecha, ni unir contenido de otro flujo.
+@@ -154,15 +182,28 @@ const DateStreams541 = (()=>{
+     if (!line) return;
+     const glyphs=visibleGlyphs([line]).filter(g=>g.origin[0]>=a.x-.05);
+-    if (!match(tail,glyphs,height) || !runTypographyIsUniform({glyphs})) return;
+-    let shift=0;
++    if (!match(tail,glyphs,height)) return;
++    const expectedFonts541=[];
++    const space=a.font.width(' ',a.size);
++    const ink=parts.reduce((n,p,j)=>n+p.font.width(words[j],p.size),0);
++    if (ink<=parts.reduce((n,p)=>n+p.end-p.x,0)+.09) return;
++    const inside=(run.width-ink)/(words.length-1);
++    const gap=inside>=.2*a.size?Math.min(space,inside):space;
++    let end=a.x,shift=0;
+     const target=tail.map((p,j)=>{
+-      const text=words[j]??p.text, x=p.x+shift, end=x+p.font.width(text,p.size);
+-      shift=end-p.end;
+-      return {...p,x,end,text,raw:j<words.length?hex(text):p.raw};
++      const text=words[j]??p.text;
++      // Consumir primero los espacios excesivos dentro de la fecha. Si basta
++      // con ello, la hora y el detalle conservan sus coordenadas originales.
++      if (j===words.length) shift=Math.max(0,end+space-p.x);
++      const x=j===0?a.x:j>=words.length?p.x+shift:end+Math.min(gap,p.x-tail[j-1].end);
++      end=x+p.font.width(text,p.size);
++      expectedFonts541.push(...Array(compacto(text).length).fill(p.font.base));
++      return {...p,x,end,text,raw:text===p.text?p.raw:hex(text)};
+     });
+-    if (!(shift>0.09 && shift<120)) return;
++    if (shift>=120) return;
++    if (!shift) return {target:target.slice(0,words.length),
++      expanded:{...run,expectedFonts541:expectedFonts541.slice(0,compacto(run.text).length),reflow541:true}};
+     const width=tail.at(-1).end-a.x;
+     return {target,parts:tail,expanded:{...run,glyphs,width,advance:width,
+-      source:run.source+' '+extra,text:run.text+' '+extra,shift541:shift,
++      source:run.source+' '+extra,text:run.text+' '+extra,shift541:shift,reflow541:true,expectedFonts541,
+       dateLabel541:{before:run.source,after:run.text}}};
+   }
+@@ -171,6 +212,11 @@ const DateStreams541 = (()=>{
+     if (!(original instanceof PDFArray) || !runs.length || original.size()>512 ||
+         !page.getTransform().every((x,i)=>near(x,[1,0,0,-1,0,height][i]))) return;
++    const cache=new Map();
++    const fontFor=key=>{
++      if (!cache.has(key)) cache.set(key,fuente(pdfPage,key));
++      return cache.get(key);
++    };
+     const groups=original.asArray().map(ref=>{
+-      const rows=bloques(pdfPage,pdfPage.doc.context.lookup(ref)),group={rows};
++      const rows=bloques(fontFor,pdfPage.doc.context.lookup(ref)),group={rows};
+       if (!Number.isInteger(ref.objectNumber)) throw Error('Se requiere un flujo indirecto.');
+       group.id=ref.objectNumber;
+@@ -185,18 +231,26 @@ const DateStreams541 = (()=>{
+       const parts=all.filter(p=>near(p.y,height-y) && p.x>=x-.05 && p.x<end-.05).sort((a,b)=>a.x-b.x);
+       const a=parts[0];
+-      if (!a?.explicit || !match(parts,r.glyphs,height) || parts.some(p=>p.remove || p.size!==a.size || p.color!==a.color) ||
++      if (!a?.explicit || !match(parts,r.glyphs,height) || parts.some(p=>p.size!==a.size || p.color!==a.color) ||
+           compacto(r.source).toLowerCase()!==compacto(parts.map(p=>p.text).join('')).toLowerCase()) return;
+-      const result=numerica(r.text)?number(r,parts):written(r,parts,lines,height);
++      const result=numerica(r.text)?number(r,parts,all):written(r,parts,lines,height);
+       if (!result) return;
+-      const run=result.expanded||{...r,expectedFonts541:result.expectedFonts541,alternate541:result.alternate541};
+-      if (run.shift541) {
++      const run=result.expanded||{...r,fixedPositions541:true,expectedFonts541:result.expectedFonts541,alternate541:result.alternate541};
++      if (run.reflow541) {
++        delete run.availableWidth;
+         findDateClearance(page,lines,[run],mu);
+-        if (verifiedTextRoom(run)<run.width+run.shift541 ||
++        const required=result.target.at(-1).end-a.x;
++        if (verifiedTextRoom(run)+.09<required ||
+             hiddenTargetIssue(page,run.glyphs,mu)) return;
++        run.required541=required;
++      }
++      if ((result.parts||parts).some(p=>p.selected)) return;
++      for (const p of result.parts||parts) p.selected=true;
++      // Mantener cada fragmento en su flujo y en el orden de pintura inicial.
++      // Cambiar el orden puede alterar el suavizado de los vecinos.
++      for (const [i,p] of (result.parts||parts).entries()) {
++        p.emit=result.pieces?result.pieces.get(p):[result.target[i]];
++        if (p.emit) p.group.dirty=true;
+       }
+-      if ((result.parts||parts).some(p=>p.remove)) return;
+-      for (const p of result.parts||parts) {p.remove=true;p.group.dirty=true;}
+-      a.emit=result.target;
+-      run.typography={expectedSize:a.size,originalFont:!run.alternate541,usedClearance:!!run.shift541,narrow:false};
++      run.typography={expectedSize:a.size,originalFont:!run.alternate541,usedClearance:run.required541>run.width+.09,narrow:false};
+       final.push(run);
+     }
+@@ -210,4 +264,41 @@ const DateStreams541 = (()=>{
+     } catch {return null;} // Fuera del subconjunto compatible se usa el motor general.
+   }
++  function textOperator(p) {
++    if (p.emit.every(r=>r.font===p.font)) {
++      const data=p.emit.map(r=>r.raw).join('');
++      if (data.length!==p.raw.length) return '<'+data+'> Tj';
++      let i=0;
++      return p.op.replace(/<([0-9a-f]+)>/gi,(_,raw)=>{
++        const value=data.slice(i,i+raw.length);
++        i+=raw.length;
++        return '<'+value+'>';
++      });
++    }
++    // Los anchos se comprobaron en number(). Restaurar la fuente para el
++    // operando siguiente incluso cuando solo falta la última cifra.
++    const tf=font=>'/'+font.key+' '+nfmt(p.size)+' Tf';
++    return p.emit.map(r=>tf(r.font)+' <'+r.raw+'> Tj').concat(tf(p.font)).join('\n');
++  }
++  function contenido(group,stream) {
++    const input=stream.readStream();
++    try {
++      const data=new TextDecoder('latin1').decode(input.asUint8Array());
++      const chunks=[];
++      let cursor=0;
++      const patch=({start,op},value)=>{
++        if (cursor>start || !data.startsWith(op,start)) throw Error('El operando ya no coincide con la entrada.');
++        chunks.push(data.slice(cursor,start),value);
++        cursor=start+op.length;
++      };
++      for (const p of group.rows) {
++        if (!p.emit) continue;
++        const x=p.emit[0].x;
++        if (x!==p.x) patch(p.matrix,'1 0 0 1 '+nfmt(x)+' '+nfmt(p.y)+' Tm');
++        if (p.emit.length!==1 || p.emit[0].text!==p.text) patch(p,textOperator(p));
++      }
++      chunks.push(data.slice(cursor));
++      return new TextEncoder().encode(chunks.join(''));
++    } finally {input.destroy();}
++  }
+   function apply(doc,page,plan) {
+     const refs=new Set(), hold=x=>(refs.add(x),x);
+@@ -220,6 +311,5 @@ const DateStreams541 = (()=>{
+         if(oldStream.asIndirect()!==g.id) throw Error('El orden de los flujos ha cambiado.');
+         if (!g.dirty) {next.push(oldStream);continue;}
+-        const rows=g.rows.flatMap(p=>p.emit || (p.remove?[]:[p]));
+-        if (rows.length) next.push(hold(doc.addStream(new TextEncoder().encode(emitir(rows)))));
++        next.push(hold(doc.addStream(contenido(g,oldStream))));
+       }
+       obj.put('Contents',next);
+diff --git a/src/events.js b/src/events.js
+index 8ec07e8..2b6dd50 100644
+--- a/src/events.js
++++ b/src/events.js
+@@ -109,5 +109,5 @@ pairsEl.addEventListener('change', event => {
+   refresh();
+ });
+-for (const id of ['wholeWord', 'matchCase', 'ocrEnabled', 'preserveOriginalDesign', 'reflowDates541']) {
++for (const id of ['wholeWord', 'matchCase', 'ocrEnabled', 'preserveOriginalDesign', 'reflowDates541', 'alignHeader43']) {
+   byId(id).addEventListener('change', () => {
+     invalidateOutput();
+@@ -126,5 +126,4 @@ byId('cancel50').addEventListener('click',cancelFlow50);
+ byId('runBtn').addEventListener('click',()=>runBatch());
+ byId('previewBatchBtn').addEventListener('click',()=>previewBatch());
+-byId('alignHeader43').addEventListener('change',()=>{clearPlan53();byId('previewBatchBox').hidden=true;clearEvolutionReview();refresh();});
+ byId('spacing43').addEventListener('click',()=>runBatch(true));
+ byId('zipBtn').addEventListener('click', () => downloadBatch());
+@@ -144,4 +143,4 @@ window.addEventListener('DOMContentLoaded', () => {
+ }, {once: true});
+ byId('downloadToolBtn').addEventListener('click', () => {
+-  download(new Blob([cleanPage], {type: 'text/html;charset=utf-8'}), 'Editor PDF 5.5.0.html');
++  download(new Blob([cleanPage], {type: 'text/html;charset=utf-8'}), 'Editor PDF 5.5.1.html');
+ });
+diff --git a/src/headers.js b/src/headers.js
+index 31ab336..149ff78 100644
+--- a/src/headers.js
++++ b/src/headers.js
+@@ -2,6 +2,6 @@
+ const blockCache43=new WeakMap();
+ const blockCodes={
+-  DATE_FONT_REVIEW:['Cifras en dos fuentes','Se usó la otra fuente de la misma fecha para una cifra ausente. Comprueba su aspecto.'],
+-  DATE_REFLOW_REVIEW:['Fecha escrita ampliada','Se desplazó la hora o el detalle de la misma línea. Comprueba el espaciado.'],
++  DATE_FONT_REVIEW:['Cifra ausente en la fuente original','Se usó otra fuente o un subconjunto compatible de la página. Comprueba el aspecto de las cifras.'],
++  DATE_REFLOW_REVIEW:['Fecha escrita ampliada','Comprueba los espacios de la fecha y la posición de la hora y el detalle en la misma línea.'],
+   CLOCK_FORMAT_47:['Hora con cifras adicionales','Comprueba la hora y su separación en el original. Se conservó el PDF completo.'],
+   RULE5_UNREADABLE:['Salida ilegible','No se pudo volver a abrir la copia.'],
+@@ -14,5 +14,5 @@ const blockCodes={
+   CLOCK_DRIFT:['Hora distinta','La hora difiere de la original.'],
+   DESTINATION_DRIFT:['Destino distinto','La fecha de salida difiere de la regla.'],
+-  PROTECTED_DRIFT:['Campo protegido distinto','Comprueba el ingreso, el nacimiento y las referencias históricas.'],
++  PROTECTED_DRIFT:['Campo protegido distinto','Comprueba el ingreso, el nacimiento y las fechas de referencia.'],
+   ADMISSION_AFTER_LAST:['Ingreso posterior a la última evolución','Se conservan las fechas. Comprueba el orden en el documento de origen.'],
+   ADMISSION_CHANGE_CONFLICT:['Cambio incompatible con el ingreso','El cambio propuesto invertiría el orden. Se conserva el original.'],
+@@ -167,5 +167,5 @@ function protectBlocks43(lines,page,runs,notes,meta,correction) {
+   }
+   for(const f of fields){
+-    if(f.kind==='birth'||f.kind==='history'||f.kind==='admission'){
++    if(fixed5.has(f.kind)){
+       for(const g of f.glyphs)lock.add(g);
+     }
+@@ -188,5 +188,6 @@ function protectBlocks43(lines,page,runs,notes,meta,correction) {
+     meta.push({page,kind:f.kind,iso:f.iso,why:f.why,y:f.y,candidate,clock:f.clock,clockX,linked,edited,
+       protectedHit:f.kind==='admission'&&affected.length>0,
+-      align:!!source&&(!correction?.review||edited)});
++      // La alineación de otros encabezados solo corresponde a «Ajustar solo espacios».
++      align:!!source&&(edited||!!correction?.onlySpacing)});
+   }
+   return runs.filter(r=>!skip.has(r)&&!hits(lock,r));
+@@ -285,5 +286,5 @@ async function alignFile43(bytes,targets,mupdf,notes,meta){
+     before=mupdf.Document.openDocument(bytes,'application/pdf');
+     out=mupdf.Document.openDocument(data,'application/pdf');
+-    if(before.countPages()!==out.countPages()||JSON.stringify(before.loadOutline())!==JSON.stringify(out.loadOutline()))throw Error('Estructura del documento');
++    if(before.countPages()!==out.countPages()||!sameDocumentStructure(before,out))throw Error('Estructura del documento');
+     for(let i=1;i<=out.countPages();i++){
+       await pauseIfNeeded();
+diff --git a/src/inline-text.js b/src/inline-text.js
+index 8ae1552..8502c85 100644
+--- a/src/inline-text.js
++++ b/src/inline-text.js
+@@ -138,4 +138,7 @@ async function editSimpleWords(document, page, lines, replacements, remaining, m
+       }
+       if (scale < .4 || scale > 2) return false;
++      // Compensar exactamente la escala que se escribe en Tz. Usar aquí
++      // más decimales que en el PDF puede desplazar el píxel de la letra vecina.
++      scale = Number((100 * scale).toFixed(7)) / 100;
+       const shift = after * scale - before;
+       const changes = item.changes ??= [];
+diff --git a/src/preflight.js b/src/preflight.js
+index da50273..1cf94c5 100644
+--- a/src/preflight.js
++++ b/src/preflight.js
+@@ -35,5 +35,5 @@ async function preflightFont49(state,original){
+ }
+ async function measureRun49(state,resources,run,faithful){
+- if(run.shift541) return {status:'possible',required:run.width+run.shift541,available:verifiedTextRoom(run),original:run.width,room:run.roomInfo,reason:'Se desplaza el resto de la línea '+run.shift541.toFixed(2)+' pt. Revisa el resultado.'};
++ if(run.reflow541) return {status:'possible',required:run.required541,available:verifiedTextRoom(run),original:run.width,room:run.roomInfo,reason:run.shift541?'Se desplaza el resto de la línea '+run.shift541.toFixed(2)+' pt. Revisa el resultado.':'Se ajustan los espacios dentro de la fecha. Se conserva la posición de la hora.'};
+  if(run.expectedFonts541) return {status:'possible',required:run.width,available:run.width,original:run.width};
+  if(!run.text)return {status:'possible',required:0,available:verifiedTextRoom(run),original:run.width};
+@@ -105,6 +105,6 @@ function classifyPreflight491(r){
+  return r.possible?'possible':'none';
+ }
+-function renderPreflight49(scan){
+- const list=byId('previewBatchList'),box=byId('previewBatchBox');list.replaceChildren();box.hidden=false;box.open=false;
++function renderPreflight49(scan,open=false){
++ const list=byId('previewBatchList'),box=byId('previewBatchBox');list.replaceChildren();box.hidden=false;box.open=open;
+  let pages=0,totalPages=0,possible=0,overflow=0,review=0,reviewPages=0,raw=0,measured=0,errors=0;
+  const groups={blocked:0,overflow:0,review:0,possible:0,none:0};
+@@ -128,5 +128,5 @@ function renderPreflight49(scan){
+  byId('stats55').textContent=`Preanálisis: ${scan.results.size} PDF · ${pages}/${totalPages} páginas leídas · ${raw} coincidencias literales · ${measured} candidatos medidos · ${possible} ajustes posibles · ${overflow} desbordamientos · ${review} no concluyentes · ${reviewPages} páginas para revisión · ${errors} PDF bloqueados o con error`;
+  byId('previewBatchSummary').textContent='Ver detalles del escaneo';
+- box.dataset.summary55=raw+' coincidencia'+(raw===1?'':'s')+(errors?' · PDF con error: '+errors:'')+(reviewPages?' · Páginas por revisar: '+reviewPages:'')+(overflow?' · Desbordamientos: '+overflow:'');
++ box.dataset.summary55=rvNum(measured,'candidato medido','candidatos medidos')+' · '+rvNum(raw,'coincidencia literal','coincidencias literales')+(errors?' · PDF con error: '+errors:'')+(reviewPages?' · Páginas por revisar: '+reviewPages:'')+(overflow?' · Desbordamientos: '+overflow:'');
+  list.prepend(rvNode('li',`Por PDF: ${groups.possible} candidatos a edición · ${groups.overflow} con desbordamiento · ${groups.review} requieren revisión · ${groups.none} sin candidatos · ${groups.blocked} bloqueados. Los candidatos individuales no garantizan que el PDF completo pueda editarse.`));
+  list.append(rvNode('li',`${scan.sharedLayouts} huellas de distribución repetidas entre PDF (solo diagnóstico). Hasta 3 mediciones representativas por PDF. Las coincidencias literales no equivalen a los candidatos tras reglas de contexto. La verificación final prevalece sobre la estimación.`));
+diff --git a/src/processing.js b/src/processing.js
+index 8ea19ba..547cf87 100644
+--- a/src/processing.js
++++ b/src/processing.js
+@@ -1,4 +1,5 @@
+ // Control posterior. Las instantáneas de campos nunca se exportan al diagnóstico.
+-const fixed5=new Set(['admission','birth','history']);
++// La revisión y el motor comparten los campos que nunca son destinos de edición.
++const fixed5=new Set(['admission','birth','history','context','visit']);
+ const active5=new Set(['last','session','main','note']);
+ async function readFields5(bytes,mu){
+@@ -56,5 +57,5 @@ function filterDates45(lines,page,runs,notes,config){
+  return runs.filter(r=>{
+   const overlap=fields.filter(f=>r.glyphs.some(g=>f.glyphs.includes(g)));
+-  // El control de ingreso necesita conocer el intento para detectar conflictos.
++  // protectBlocks43 bloquea estos glifos. El control de ingreso necesita conocer el intento.
+   if(overlap.some(f=>fixed5.has(f.kind)))return true;
+   if(!overlap.length&&!r.glyphs.some(g=>dates.has(g))&&!dateLike45(r.source)&&!dateLike45(r.text))return true;
+@@ -228,4 +229,24 @@ function rule5Summary(job){
+ }
+ 
++// PDFLib usa 1.7 incluso cuando solo añade texto y operadores básicos. Usar
++// la tabla clásica de referencias, válida también para los PDF anteriores a
++// 1.5, y conservar la versión leída. No regenerar apariencias de formularios.
++async function saveTextChanges(doc) {
++  const header = doc.context.header;
++  const version = header.major + '.' + header.minor;
++  if (version === '1.7') return doc.save({updateFieldAppearances:false});
++  // La compresión Flate de los flujos de texto existe desde PDF 1.2.
++  if (!/^(?:1\.[2-6]|2\.0)$/.test(version)) throw Error('Versión PDF no compatible con la escritura de texto.');
++  class OriginalVersionWriter extends PDFLib.PDFWriter {
++    async computeBufferSize() {
++      const layout = await super.computeBufferSize();
++      if (header.sizeInBytes() !== layout.header.sizeInBytes()) throw Error('Cabecera PDF no compatible.');
++      return {...layout, header};
++    }
++  }
++  await doc.flush();
++  return new OriginalVersionWriter(doc.context, 50).serializeToBuffer();
++}
++
+ async function processPass5(entry, pairs, wholeWord, matchCase, ocrEnabled, correction, preflight=null) {
+   const pauseIfNeeded = makePagePause();
+@@ -337,7 +358,6 @@ async function processPass5(entry, pairs, wholeWord, matchCase, ocrEnabled, corr
+           findDateClearance(page, lines, replacements, mupdf);
+           if(doAlign&&!largeImage&&headerBlocks43(lines,num,rvOrder()).some(b=>{
+-            if(b.role!=='last'||!b.iso||b.why)return false;
+-            if(replacements.some(r=>r.glyphs.some(g=>b.glyphs.includes(g))))return true;
+-            if(correction?.review)return false;
++            if(!b.iso||b.why||!intendedBlock43(headerMeta,num,b))return false;
++            if(!layoutOnly)return true;
+             const plan=spacingPlan43(b,right);
+             return plan?.unsafe||plan?.moves?.size;
+@@ -357,5 +377,5 @@ async function processPass5(entry, pairs, wholeWord, matchCase, ocrEnabled, corr
+         if(direct541) {
+           replacements=direct541.runs;
+-          if(replacements.some(r=>r.shift541))addIssue43(scanNotes,num,'DATE_REFLOW_REVIEW');
++          if(replacements.some(r=>r.reflow541))addIssue43(scanNotes,num,'DATE_REFLOW_REVIEW');
+           if(replacements.some(r=>r.alternate541))addIssue43(scanNotes,num,'DATE_FONT_REVIEW');
+         }
+@@ -457,5 +477,7 @@ async function processPass5(entry, pairs, wholeWord, matchCase, ocrEnabled, corr
+     document.destroy();
+   }
+-  const pendingWrite = plans.filter(plan=>!plan.inline);
++  // Si solo hubo borrados, MuPDF ya dejó la página terminada. Evitar
++  // reescribir el documento con PDFLib salvo que quede tinta o fondo por añadir.
++  const pendingWrite = plans.filter(plan=>!plan.inline && plan.replacements.some(r=>r.text || r.background));
+   if (pendingWrite.length) {
+     const edited = await PDFLib.PDFDocument.load(bytes, {updateMetadata: false});
+@@ -463,5 +485,5 @@ async function processPass5(entry, pairs, wholeWord, matchCase, ocrEnabled, corr
+     catch(error){ error.pageCount=pageCount; throw error; }
+     for(const plan of plans)if(plan.replacements.some(r=>r.chosenFont47))addIssue43(scanNotes,plan.pageNumber+1,'FONT_REVIEW_47');
+-    bytes = await edited.save();
++    bytes = await saveTextChanges(edited);
+   }
+   const verification = await verifyEditedPdf(original, bytes, pageCount, plans, scanNotes, mupdf);
+@@ -509,5 +531,5 @@ async function processPass5(entry, pairs, wholeWord, matchCase, ocrEnabled, corr
+   if(verification.pages.length&&verification.status!=='failed')verification.status='review';
+   const edits = matches ? plans.flatMap(plan => plan.replacements.map(run => ({
+-    page: plan.pageNumber + 1, box: replacementArea(run, []), ...reviewEditLabel(run)
++    page: plan.pageNumber + 1, box: run.verifiedBox, areas:run.verifiedAreas, ...reviewEditLabel(run)
+   }))) : [];
+   if(adjusted){
+@@ -515,5 +537,6 @@ async function processPass5(entry, pairs, wholeWord, matchCase, ocrEnabled, corr
+       const same=edits.find(d=>d.page===e.page&&rvHit(d.box,e.box));
+       if(same){
+-        same.box=[Math.min(same.box[0],e.box[0]),Math.min(same.box[1],e.box[1]),Math.max(same.box[2],e.box[2]),Math.max(same.box[3],e.box[3])];
++        same.areas=[...(same.areas||[same.box]),e.box];
++        same.box=comparisonBounds(same.box,e.box);
+         same.aligned=true;
+         same.preview=e.preview;
+@@ -521,6 +544,10 @@ async function processPass5(entry, pairs, wholeWord, matchCase, ocrEnabled, corr
+     }
+     if(!matches)matches=adjusted.edits.length;
++    if(plans.length){
++      const final=await verifyCombinedOutput(original,bytes,pageCount,edits,mupdf);
++      if(final.status!=='verified')return {...safetyOriginal(entry,'VERIFICATION_FAILED',pageCount),verification:final};
++    }
+   }
+-  return {name: entry.name, originalFile: entry.file, edits, aligned:adjusted?.edits.length||0, spacingOnly:!!adjusted&&!plans.length, blob: new Blob([bytes], {type: 'application/pdf'}), matches, verification,
++  return {name: entry.name, originalFile: entry.file, edits, aligned:adjusted?.edits.length||0, spacingOnly:!!adjusted&&!plans.length, blob: matches ? new Blob([bytes], {type: 'application/pdf'}) : entry.file, matches, verification,
+     noText: noTextPages > 0 && !ocrEnabled, ocrFailed};
+ }
+diff --git a/src/reports.js b/src/reports.js
+index 98fe2ca..dc3fb87 100644
+--- a/src/reports.js
++++ b/src/reports.js
+@@ -82,5 +82,5 @@ async function bind45(report,entries,config){
+  if(!Array.isArray(report?.documents))refuse45('El archivo no es un diagnóstico del editor.');
+  if(report.schemaVersion===1)legacy45(report.documents.length);
+- if(report.schemaVersion!==2||!['4.5','4.6','4.7','4.8','4.8.1','4.8.2','4.8.3','4.8.4','4.8.5','4.8.6','4.9.0','4.9.1','4.9.2','5.0.0','5.1.0','5.2.0','5.3.0','5.4.0','5.4.1','5.5.0'].includes(report.appVersion)||!report.binding)refuse45('Versión de informe no compatible.');
++ if(report.schemaVersion!==2||!['4.5','4.6','4.7','4.8','4.8.1','4.8.2','4.8.3','4.8.4','4.8.5','4.8.6','4.9.0','4.9.1','4.9.2','5.0.0','5.1.0','5.2.0','5.3.0','5.4.0','5.4.1','5.5.0','5.5.1'].includes(report.appVersion)||!report.binding)refuse45('Versión de informe no compatible.');
+  const {checksum,...body}=report;
+  if(await hashText45(JSON.stringify(body))!==checksum)refuse45('El diagnóstico ha cambiado o está incompleto.');
+@@ -218,5 +218,5 @@ function diagnosticData() {
+   const report = {
+     schemaVersion: 1,
+-    appVersion: '5.5.0',
++    appVersion: '5.5.1',
+     reportId: output?.reportId ?? null,
+     ruleBlock: calendar.manual ? 'manual' : calendar.months.join(','),
+diff --git a/src/review-ui.js b/src/review-ui.js
+index 88aa0ce..82b7522 100644
+--- a/src/review-ui.js
++++ b/src/review-ui.js
+@@ -112,5 +112,6 @@ async function compareReviewDate(rec,row){
+   if(busy||!rec.file||!row.page||!rec.count)return;
+   const result=rec.result||{};
+-  const focus={page:row.page,box:row.box,preview:row.preview||result.edits?.find(e=>e.preview&&e.page===row.page&&rvHit(e.box,row.box))?.preview};
++  const edit=result.edits?.find(e=>e.page===row.page&&rvHit(e.box,row.box));
++  const focus={page:row.page,box:comparisonBounds(row.box,edit?.box),preview:comparisonBounds(row.preview,edit?.preview)};
+   byId('comparison').classList.toggle('rv-single',!rec.result?.matches);
+   const title=byId('compareTitle'),caption=byId('compareBefore').parentElement.parentElement.querySelector('figcaption');
+diff --git a/src/review.js b/src/review.js
+index 19724d3..3b0c086 100644
+--- a/src/review.js
++++ b/src/review.js
+@@ -8,5 +8,5 @@ const rvHit = (a,b)=>!!(a&&b&&a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]);
+ const rvOrder = ()=>byId('ruleBlock').value==='manual'?byId('reviewOrder').value:byId('slashOrder').value;
+ const rvHeading = f=>['main','last','session'].includes(f.kind);
+-const rvProtected = f=>['birth','history','context','visit','admission'].includes(f.kind);
++const rvProtected = f=>fixed5.has(f.kind);
+ function settingsKey(calendar,pairs,legacy=false){
+   const {manual,targetMonth,dateOrder,months,sourceYear,targetYear}=calendar;
+@@ -454,5 +454,5 @@ async function reviewOneSelection(rec,items,config,mupdf){
+     throw Error('La copia no superó la comprobación de texto, posición o imagen.');
+   }
+-  if(rec.result)combineCorrections(rec.result,next);
++  if(rec.result)await combineCorrections(rec.result,next);
+   const checked=await reviewRecord(rec.entry,rec.number,next,config,mupdf);
+   if(checked.readIssue||items.some(t=>!checked.rows.some(r=>r.kind===t.kind&&r.page===t.page&&r.iso===t.to&&rvHit(t.box,r.box))))
+diff --git a/src/styles.css b/src/styles.css
+index da5c5ee..20e40cf 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -155,5 +155,8 @@ progress { display: block; width: 100%; height: 6px; margin: 0 0 12px; accent-co
+ .compare-panes canvas {display:block;width:100%;max-width:none;height:auto}
+ #comparison label {display:inline-block;margin:4px 10px 4px 0}
+-@media(max-width:680px){.compare-panes{grid-template-columns:1fr}}
++@media(max-width:680px){
++  .compare-panes{grid-template-columns:minmax(0,1fr)}
++  #comparison:not(.rv-single) .compare-scroll{max-height:clamp(100px,45dvh - 150px,34dvh)}
++}
+ #ruleBlock,#slashOrder,#reviewOrder,.year-fields input {display:block;max-width:100%;padding:8px;margin:6px 0 12px;border:1px solid #98aaa4;border-radius:6px;background:white;color:inherit;font:inherit}
+ #ruleBlock,#slashOrder,#reviewOrder {width:100%}
+diff --git a/src/template.html b/src/template.html
+index d9998fc..9dbeb2a 100644
+--- a/src/template.html
++++ b/src/template.html
+@@ -5,5 +5,5 @@
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <meta name="author" content="Juan Pablo S.R">
+-  <title>Editor de PDF por lotes · 5.5.0</title>
++  <title>Editor de PDF por lotes · 5.5.1</title>
+   <style>{{CSS}}</style>
+ </head>
+@@ -124,5 +124,5 @@
+               <select id="slashOrder"><option value="dmy">Día/mes/año</option><option value="mdy">Mes/día/año</option></select>
+               <label><input type="checkbox" id="reflowDates541"> Ampliar fechas escritas si hay espacio</label>
+-              <p class="muted">En líneas compatibles se desplazan la hora y el detalle de la misma línea. Se conserva el tamaño de letra. Comprueba el resultado en «Antes y después».</p>
++              <p class="muted">Se aprovechan los espacios de la fecha sin reducir el tamaño de letra. Si hace falta y hay espacio, se desplazan la hora y el detalle de la misma línea. Comprueba el resultado en «Antes y después».</p>
+               <details class="options" id="previewRules"><summary>Vista previa de reglas y propuestas de calendario</summary><ul id="presetPreview" class="paths"></ul></details>
+               <p class="muted">Las propuestas de ajuste al último día son informativas, no reglas de escritura. Las reglas solo se aplican a fechas completas en campos editables. Se conservan los períodos y las referencias históricas.</p>
+@@ -310,6 +310,6 @@
+             <label><input type="checkbox" id="zip46" checked> Descargar el ZIP al terminar</label>
+             <p>Incluye las carpetas y las imágenes de antes y después. Puedes desactivarlo si prefieres revisar primero.</p>
+-            <label><input type="checkbox" id="alignHeader43" checked> Alinear fecha y hora</label>
+-            <p>Usa la posición de las filas vecinas. Se conservan el ingreso y la fecha de nacimiento.</p>
++            <label><input type="checkbox" id="alignHeader43"> Alinear fecha y hora al cambiar la fecha</label>
++            <p>Solo alinea los encabezados de última evolución cuya fecha se sustituye. El ingreso y el nacimiento se conservan.</p>
+           </div>
+           <section class="manual46" aria-labelledby="reviewEntryTitle">
+@@ -410,5 +410,5 @@
+   </dialog>
+   <footer class="shell footer">
+-<p>EditorPDF 5.5.0 · Juan Pablo S.R</p><details><summary>Privacidad y firmas</summary>    <p>Procesamiento local, incluido el OCR en español. Los PDF con indicios de firma se conservan sin modificar. La aplicación no valida firmas digitales.</p></details>
++<p>EditorPDF 5.5.1 · Juan Pablo S.R</p><details><summary>Privacidad y firmas</summary>    <p>Procesamiento local, incluido el OCR en español. Los PDF con indicios de firma se conservan sin modificar. La aplicación no valida firmas digitales.</p></details>
+     <button class="quiet" id="downloadToolBtn" type="button">Guardar aplicación</button>
+   </footer>
+diff --git a/src/verification.js b/src/verification.js
+index 8c35d15..a4ac227 100644
+--- a/src/verification.js
++++ b/src/verification.js
+@@ -151,4 +151,19 @@ function replacementGlyphs(lines, replacement, used) {
+   const text = replacement.text.replace(/\s+/gu, '');
+   if (!text) return [];
++  if (replacement.fixedPositions541) {
++    // Los fragmentos de una fecha pueden extraerse en líneas distintas.
++    // Exigir una única secuencia visual, sin desplazamientos ni glifos duplicados.
++    const prior=replacement.glyphs.filter(g=>g.char.trim());
++    if (text.length!==prior.length) return null;
++    for (const row of mappedRows(lines,false)) {
++      const from=row.map.findIndex(g=>g && Math.abs(g.origin[0]-prior[0].origin[0])<.06 &&
++        Math.abs(g.origin[1]-prior[0].origin[1])<.06);
++      if (from<0) continue;
++      const found=row.map.slice(from,from+text.length);
++      if (found.length===prior.length && found.every((g,i)=>g && !used.has(g) && g.char===text[i] &&
++          g.origin.every((v,j)=>Math.abs(v-prior[i].origin[j])<.06))) return found;
++    }
++    return null;
++  }
+   const [x, y] = replacement.style.origin;
+   for (const line of lines) {
+@@ -232,9 +247,48 @@ function sameRasterOutsideAreas(before, after, areas, mupdf, outlined = [], visi
+ }
+ 
+-// Compare semantic properties, not indirect object numbers (which a full save may renumber).
++// Un guardado completo puede renumerar los objetos. Comparar su contenido.
++function sameDocumentMetadata(before,after) {
++  const keys=['Title','Author','Subject','Keywords','Creator','Producer','CreationDate','ModDate'];
++  if (before.getMetaData('format')!==after.getMetaData('format') ||
++      keys.some(k=>before.getMetaData('info:'+k)!==after.getMetaData('info:'+k))) return false;
++  const refs=new Set(), keep=ref=>(refs.add(ref),ref);
++  const metadata=doc=>keep(keep(keep(doc.getTrailer()).get('Root')).get('Metadata'));
++  try {
++    const a=metadata(before), b=metadata(after);
++    if (a.isNull() || b.isNull()) return a.isNull() && b.isNull();
++    const left=keep(a.readStream()), right=keep(b.readStream());
++    const x=left.asUint8Array(), y=right.asUint8Array();
++    return x.length===y.length && x.every((v,i)=>v===y[i]);
++  } finally {refs.forEach(ref=>ref.destroy());}
++}
++
++function sameDocumentStructure(before,after) {
++ if (!sameDocumentMetadata(before,after) ||
++     JSON.stringify(before.loadOutline())!==JSON.stringify(after.loadOutline())) return false;
++ let a,b;
++ try {
++   a=before.getEmbeddedFiles(); b=after.getEmbeddedFiles();
++   if (Object.keys(a).length!==Object.keys(b).length) return false;
++   for (const key of Object.keys(a)) {
++     if (!Object.hasOwn(b,key)) return false;
++     let x,y;
++     try {
++       x=before.getEmbeddedFileContents(a[key]); y=after.getEmbeddedFileContents(b[key]);
++       if (!x || !y) return false;
++       const left=x.asUint8Array(),right=y.asUint8Array();
++       if (left.length!==right.length || left.some((v,i)=>v!==right[i])) return false;
++     } finally {x?.destroy();y?.destroy();}
++   }
++   return true;
++ } finally {
++   for(const file of Object.values(a||{}))file.destroy();
++   for(const file of Object.values(b||{}))file.destroy();
++ }
++}
++
+ function pageStructure(page) {
+  const links=page.getLinks();
+  try {
+-  return JSON.stringify({boxes:['MediaBox','CropBox','BleedBox','TrimBox','ArtBox'].map(k=>page.getBounds(k)),
++  return JSON.stringify({label:page.getLabel(),boxes:['MediaBox','CropBox','BleedBox','TrimBox','ArtBox'].map(k=>page.getBounds(k)),
+     links:links.map(l=>[l.getBounds(),l.getURI()]),
+     widgets:page.getWidgets().map(w=>[w.getFieldType(),w.getName(),w.getValue(),w.getFieldFlags(),w.getBounds()]),
+@@ -311,4 +365,13 @@ function hiddenTargetIssue(page, targets, mupdf) {
+   finally {device.destroy();}
+ }
++function sameUnchangedText(expected,actual) {
++  try {assertSameGlyphs(expected,actual);} catch {return false;}
++  return expected.every((g,i)=>{
++    const h=actual[i];
++    return normalizedFont(g.fontName)===normalizedFont(h.fontName) &&
++      Math.abs(g.size-h.size)<.06 && g.bold===h.bold && g.italic===h.italic && sameGlyphColor(g.color,h.color);
++  });
++}
++
+ function checkEditedPage(before, after, plan, mupdf) {
+   if(pageStructure(before)!==pageStructure(after))return 'STRUCTURE_CHANGED';
+@@ -317,7 +380,16 @@ function checkEditedPage(before, after, plan, mupdf) {
+   const areas = [], outlined = [], changedAreas=[];
+   let readingOrderChanged=false;
+-  if (plan) {
++  if (plan?.finalAreas) {
++    // Segunda comprobación directa, desde la entrada inicial hasta la última
++    // copia. No usar el área mayor de contexto que aparece en las imágenes.
++    areas.push(...plan.finalAreas);
++    const outside=page=>visibleGlyphs(extractLines(page,true)).filter(g=>{
++      const box=glyphBox(g.quad);
++      return !areas.some(a=>rvHit(a,box));
++    });
++    if (!sameUnchangedText(outside(before),outside(after)))return 'OTHER_TEXT_OR_OLD_GLYPHS_PRESENT';
++  } else if (plan) {
+     const faithful=plan.direct541 || (byId('preserveOriginalDesign')?.checked ?? true);
+-    const lines = extractLines(after, faithful);
++    const lines = extractLines(after, true);
+     const used = new Set(), painted=[], priorRuns=[];
+     for (const replacement of plan.replacements) {
+@@ -337,9 +409,10 @@ function checkEditedPage(before, after, plan, mupdf) {
+       }
+       if(!replacement.outlined)painted.push(...glyphs);
+-      if(faithful && glyphs.some(g=>{const b=glyphBox(g.quad),p=after.getBounds();return b[0]<p[0]-.1||b[1]<p[1]-.1||b[2]>p[2]+.1||b[3]>p[3]+.1;}))return 'DESBORDE';
++      if(glyphs.some(g=>{const b=glyphBox(g.quad),p=after.getBounds();return b[0]<p[0]-.1||b[1]<p[1]-.1||b[2]>p[2]+.1||b[3]>p[3]+.1;}))return 'DESBORDE';
++      // Usar los límites reales de las dos versiones en la verificación y en las vistas.
++      const area=replacementArea(replacement,glyphs);
+       if(faithful){
+         const old=(replacement.glyphs || []).map(g=>glyphBox(g.quad));
+         const fresh=glyphs.map(g=>glyphBox(g.quad));
+-        const area=replacementArea(replacement,glyphs);
+         const overlap=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+         for(const other of priorRuns){
+@@ -356,27 +429,44 @@ function checkEditedPage(before, after, plan, mupdf) {
+         }
+       }
+-      if(faithful && replacement.source.normalize('NFC')!==replacement.text.normalize('NFC'))changedAreas.push(areas.length);
+-      areas.push(replacementArea(replacement, glyphs));
++      replacement.verifiedBox=area;
++      if (replacement.fixedPositions541) {
++        const from=areas.length;
++        const prior=replacement.glyphs.filter(g=>g.char.trim());
++        for (const [i,g] of glyphs.entries()) {
++          if (prior[i].char===g.char) continue;
++          changedAreas.push(areas.length);
++          areas.push(replacementArea({glyphs:[prior[i]]},[g]));
++        }
++        replacement.verifiedAreas=areas.slice(from);
++      } else {
++        if((replacement.source??'').normalize('NFC')!==replacement.text.normalize('NFC'))changedAreas.push(areas.length);
++        areas.push(area);
++      }
+     }
+-    if(faithful){const issue=verifyPaintedGlyphs(after,painted,mupdf);if(issue)return issue;}
++    const issue=verifyPaintedGlyphs(after,painted,mupdf);
++    if(issue)return issue;
+     // Compare the logical stream order separately from geometry; the fallback can
+     // reinsert real text at the end of a stream. Never label that as fully verified.
+     const positionKey=g=>JSON.stringify([g.char,...g.origin.map(v=>Math.round(v*100))]);
+     const selected=new Map();
+-    for(const r of plan.replacements)for(const g of (r.glyphs || []))selected.set(positionKey(g),r);
++    for(const r of plan.replacements) {
++      let i=0;
++      for (const g of r.glyphs||[]) {
++        if (!g.char.trim()) continue;
++        selected.set(positionKey(g),r.fixedPositions541 ? {text:r.text[i++]} : r);
++      }
++    }
+     const emitted=new Set();let expectedOrder='';
+     for(const g of visibleGlyphs(extractLines(before,false))){const r=selected.get(positionKey(g));
+       if(!r)expectedOrder+=g.char;else if(!emitted.has(r)){emitted.add(r);expectedOrder+=r.text.replace(/\s+/gu,'');}}
+     readingOrderChanged=plan.replacements.every(r=>Array.isArray(r.glyphs)) && expectedOrder!==visibleGlyphs(lines).map(g=>g.char).join('');
+-    try {
+-      assertSameGlyphs([...plan.remaining], visibleGlyphs(lines).filter(glyph => !used.has(glyph)));
+-    } catch {
++    if (!sameUnchangedText([...plan.remaining],visibleGlyphs(lines).filter(glyph=>!used.has(glyph)))) {
+       return 'OTHER_TEXT_OR_OLD_GLYPHS_PRESENT';
+     }
+   }
+   if(!plan){
+-    const a=extractLines(before,false), b=extractLines(after,false);
++    const a=extractLines(before,true), b=extractLines(after,true);
+     if(JSON.stringify(a.map(l=>l.text))!==JSON.stringify(b.map(l=>l.text)))return 'OTHER_TEXT_OR_OLD_GLYPHS_PRESENT';
+-    try{assertSameGlyphs(visibleGlyphs(a),visibleGlyphs(b));}catch{return 'OTHER_TEXT_OR_OLD_GLYPHS_PRESENT';}
++    if(!sameUnchangedText(visibleGlyphs(a),visibleGlyphs(b)))return 'OTHER_TEXT_OR_OLD_GLYPHS_PRESENT';
+   }
+   const check = sameRasterOutsideAreas(before, after, areas, mupdf, outlined,changedAreas);
+@@ -401,8 +491,8 @@ async function verifyEditedPdf(original, edited, pageCount, plans, scanNotes, mu
+     before = mupdf.Document.openDocument(original, 'application/pdf');
+     after = mupdf.Document.openDocument(edited, 'application/pdf');
+-    if(JSON.stringify(before.loadOutline())!==JSON.stringify(after.loadOutline())) {
++    if(!sameDocumentStructure(before,after)) {
+       checks.status='failed';pages.push({page:null,code:'STRUCTURE_CHANGED'});return checks;
+     }
+-    if (before.countPages() !== after.countPages()) {
++    if (before.countPages() !== pageCount || after.countPages() !== pageCount) {
+       checks.status = 'failed';
+       pages.push({page: null, code: 'PAGE_COUNT_CHANGED'});
+@@ -437,4 +527,15 @@ async function verifyEditedPdf(original, edited, pageCount, plans, scanNotes, mu
+ }
+ 
++async function verifyCombinedOutput(original,finalBytes,pageCount,edits,mupdf) {
++  const groups=new Map();
++  for (const e of edits) {
++    if (!groups.has(e.page)) groups.set(e.page,{pageNumber:e.page-1,replacements:[],finalAreas:[]});
++    const plan=groups.get(e.page);
++    plan.replacements.push(e);
++    plan.finalAreas.push(...(e.areas||[e.box]));
++  }
++  return verifyEditedPdf(original,finalBytes,pageCount,[...groups.values()],[],mupdf);
++}
++
+ function normalizedFont(name) {
+   return name.replace(/^[A-Z]{6}\+/, '').replace(/[^a-z0-9]/gi, '').toLowerCase()
+diff --git a/tests/browser_500.py b/tests/browser_500.py
+index 0f9e76c..d2c8ad2 100644
+--- a/tests/browser_500.py
++++ b/tests/browser_500.py
+@@ -36,5 +36,7 @@ with TemporaryDirectory() as tmp:
+   # Cancelación durante una operación real. Una espera artificial hace reproducible el clic.
+   page.evaluate("window.savedPreflight50=preflightFile49;preflightFile49=async(...args)=>{await new Promise(r=>setTimeout(r,100));return savedPreflight50(...args)};void 0")
+-  page.click('#previewBatchBtn');page.wait_for_function("activeFlow50?.snapshot().stage==='preflight'");page.click('#cancel50');page.wait_for_function('!busy&&activeFlow50===null');assert page.locator('#healthStage50').inner_text()=='Cancelado';assert page.evaluate('output===null')
++  page.click('#previewBatchBtn');page.wait_for_function("activeFlow50?.snapshot().stage==='preflight'");page.click('#cancel50');page.wait_for_function('!busy&&activeFlow50===null')
++  page.click('#health50 > summary')
++  assert page.locator('#healthStage50').inner_text()=='Cancelado';assert page.evaluate('output===null')
+   page.evaluate('preflightFile49=savedPreflight50;void 0');page.evaluate("byId('zip46').checked=true")
+   # Cancelación durante edición: no exportar un lote incompleto.
+diff --git a/tests/browser_adaptive_540.py b/tests/browser_adaptive_540.py
+index 82887f4..318a8fd 100644
+--- a/tests/browser_adaptive_540.py
++++ b/tests/browser_adaptive_540.py
+@@ -5,5 +5,5 @@ from zipfile import ZipFile
+ import json
+ root=Path(__file__).resolve().parents[1]
+-app=root.parent
++app=root/'portable'
+ fixtures={n:(root/'tests/fixtures'/f'adaptive-{n}.pdf').read_bytes() for n in ['tight','free']}
+ with sync_playwright() as pw:
+diff --git a/tests/browser_calendar_510.py b/tests/browser_calendar_510.py
+index 9af7a30..5834e3d 100644
+--- a/tests/browser_calendar_510.py
++++ b/tests/browser_calendar_510.py
+@@ -15,4 +15,5 @@ with sync_playwright() as pw:
+     page.set_content(html,wait_until='domcontentloaded',timeout=60000)
+     assert page.evaluate("typeof runBatch==='function' && typeof Calendar51==='object'")
++    page.get_by_text('Herramientas avanzadas', exact=True).click()
+     page.locator('#calendarPlanner51 summary').click()
+     page.fill('#cal51Input','31/08/2026\n02/03/2026\n31/11/2026')
+diff --git a/tests/browser_corpus_preflight_492.py b/tests/browser_corpus_preflight_492.py
+index 7988979..c55a39d 100644
+--- a/tests/browser_corpus_preflight_492.py
++++ b/tests/browser_corpus_preflight_492.py
+@@ -6,5 +6,5 @@ from pathlib import Path
+ from playwright.sync_api import sync_playwright
+ import hashlib, json, sys, time, shutil
+-app=Path(__file__).resolve().parents[1]/'Editor PDF 5.4.1.html'
++app=Path(__file__).resolve().parents[1]/'Editor PDF 5.5.1.html'
+ source=Path(sys.argv[1]).resolve()
+ def digest(path):
+@@ -18,4 +18,5 @@ with sync_playwright() as w:
+  page=browser.new_page(offline=True);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  page.set_content(app.read_text(),wait_until='domcontentloaded',timeout=60000)
++ page.click('details.limits > summary')
+  page.check('#largeArchiveMode');page.set_input_files('#fileInput',str(source));page.wait_for_function('!busy',timeout=240000)
+  imported=page.evaluate('({pdf:entriesNow().filter(e=>!e.directory&&isPdf(e.path)).length,entries:entriesNow().length,errors:importIssues})')
+diff --git a/tests/browser_dates_541.py b/tests/browser_dates_541.py
+index b2184e2..afaa75b 100644
+--- a/tests/browser_dates_541.py
++++ b/tests/browser_dates_541.py
+@@ -54,4 +54,5 @@ def prueba():
+         p.goto('https://editor.test/')
+         p.evaluate("window.showSaveFilePicker=undefined;byId('tools46').open=true")
++        p.click('details.limits > summary')
+         p.check('#largeArchiveMode')
+         p.click('#addPairBtn');p.locator('.removePair').last.click()
+@@ -104,5 +105,5 @@ def prueba():
+             assert 'Viernes, 04 de Diciembre de 2026 10:06 | Control' in text and 'nacimiento: 04/08/2026' in text
+         report=descarga(p,'diagnosticBtn'); data=json.loads(report)
+-        assert data['appVersion']=='5.4.1' and len(data['documents'])==3 and b'libre.pdf' not in report
++        assert data['appVersion']=='5.5.1' and len(data['documents'])==3 and b'libre.pdf' not in report
+         rep_pdf=descarga(p,'diagnosticPdfBtn')
+         with fitz.open(stream=rep_pdf,filetype='pdf') as d:
+diff --git a/tests/browser_large_synthetic_492.py b/tests/browser_large_synthetic_492.py
+index 7956b8c..c7d4af6 100644
+--- a/tests/browser_large_synthetic_492.py
++++ b/tests/browser_large_synthetic_492.py
+@@ -9,5 +9,5 @@ assert 1<=count<=2000
+ free=(count+3)//4;blocked=count-free
+ root=Path(__file__).resolve().parents[1]
+-app=root/'Editor PDF 5.4.1.html'
++app=root/'Editor PDF 5.5.1.html'
+ with TemporaryDirectory() as tmp:
+  tmp=Path(tmp); source=tmp/'synthetic-100.zip'; original={}; types={}
+@@ -31,5 +31,6 @@ with TemporaryDirectory() as tmp:
+   with page.expect_download(timeout=240000) as d:page.click('#runBtn')
+   page.wait_for_function('!busy&&output!==null',timeout=240000)
+-  summary=page.locator('#previewBatchSummary').inner_text()
++  page.click('#previewBatchSummary')
++  summary=page.locator('#stats55').inner_text()
+   assert f'{count}/{count} páginas leídas' in summary and f'{free} ajustes posibles' in summary and f'{blocked} desbordamientos' in summary,summary
+   assert page.evaluate('output.zipStatus')=='verified'
+diff --git a/tests/browser_layout_520.py b/tests/browser_layout_520.py
+index c52e3b7..421933c 100644
+--- a/tests/browser_layout_520.py
++++ b/tests/browser_layout_520.py
+@@ -31,4 +31,5 @@ with TemporaryDirectory() as td:
+             page.set_content(html,wait_until='domcontentloaded',timeout=60000)
+         assert page.evaluate("typeof runBatch==='function' && typeof Validation52==='object' && byId('boot50').hidden")
++        page.get_by_text('Herramientas avanzadas', exact=True).click()
+         page.locator('#layoutLab52 summary').click()
+         assert '6.87 pt' in page.locator('#layout52Result').inner_text()
+@@ -39,5 +40,6 @@ with TemporaryDirectory() as td:
+         page.evaluate("byId('preserveOriginalDesign').checked=true;byId('zip46').checked=true")
+         page.click('#previewBatchBtn');page.wait_for_function('!busy && activeFlow50===null',timeout=60000)
+-        assert '3 desbordamientos' in page.locator('#previewBatchSummary').inner_text()
++        page.click('#previewBatchSummary')
++        assert '3 desbordamientos' in page.locator('#stats55').inner_text()
+         assert 'mm)' in page.locator('#previewBatchList').inner_text()
+         with page.expect_download(timeout=120000) as download: page.click('#runBtn')
+diff --git a/tests/browser_plan_530.py b/tests/browser_plan_530.py
+index 806e586..ec15024 100644
+--- a/tests/browser_plan_530.py
++++ b/tests/browser_plan_530.py
+@@ -31,4 +31,5 @@ with TemporaryDirectory() as td:
+             page.set_content(html,wait_until='domcontentloaded',timeout=60000)
+         assert page.evaluate("typeof runBatch==='function' && typeof Validation52==='object' && byId('boot50').hidden")
++        page.get_by_text('Herramientas avanzadas', exact=True).click()
+         page.locator('#layoutLab52 summary').click()
+         assert '6.87 pt' in page.locator('#layout52Result').inner_text()
+@@ -55,5 +56,6 @@ with TemporaryDirectory() as td:
+         page.click('#previewBatchBtn');page.wait_for_function('!busy && activeFlow50===null',timeout=60000)
+         assert page.locator('#runBtn').is_enabled()
+-        assert '3 desbordamientos' in page.locator('#previewBatchSummary').inner_text()
++        page.click('#previewBatchSummary')
++        assert '3 desbordamientos' in page.locator('#stats55').inner_text()
+         assert 'mm)' in page.locator('#previewBatchList').inner_text()
+         with page.expect_download(timeout=120000) as download: page.click('#runBtn')
+diff --git a/tests/browser_preflight_490.py b/tests/browser_preflight_490.py
+index a5828a4..20b8022 100644
+--- a/tests/browser_preflight_490.py
++++ b/tests/browser_preflight_490.py
+@@ -9,5 +9,5 @@ with sync_playwright() as p:
+  pg=b.new_page(offline=True); errors=[]
+  pg.on('pageerror',lambda e: errors.append(str(e)))
+- pg.set_content((root/'Editor PDF 5.4.1.html').read_text(),wait_until='domcontentloaded',timeout=30000)
++ pg.set_content((root/'Editor PDF 5.5.1.html').read_text(),wait_until='domcontentloaded',timeout=30000)
+  pg.evaluate("byId('zip46').checked=true")
+  pg.set_input_files('#fileInput',[str(root/'tests/fixtures'/f'clearance-{name}.pdf') for name in ['free','near','barrier','edge']])
+@@ -17,6 +17,7 @@ with sync_playwright() as p:
+  # Comprobar que todos los PDF se analizan antes de cualquier llamada a processFile.
+  pg.evaluate('''()=>{window.trace49=[];const a=preflightFile49,b=processFile;preflightFile49=async(...args)=>{const r=await a(...args);trace49.push('scan');return r;};processFile=async(...args)=>{trace49.push('edit');return b(...args);};}''')
+- pg.click('#previewBatchBtn');pg.wait_for_function('!busy && byId("previewBatchSummary").textContent.startsWith("Preanálisis:")',timeout=60000)
+- summary=pg.locator('#previewBatchSummary').inner_text(); print(summary)
++ pg.click('#previewBatchBtn');pg.wait_for_function('!busy && byId("stats55").textContent.startsWith("Preanálisis:")',timeout=60000)
++ pg.click('#previewBatchSummary')
++ summary=pg.locator('#stats55').inner_text(); print(summary)
+  assert '4/4 páginas leídas' in summary and '1 ajustes posibles' in summary and '3 desbordamientos' in summary
+  assert pg.evaluate('output===null')
+@@ -36,5 +37,5 @@ with sync_playwright() as p:
+  assert pg.evaluate('trace49')==['scan']*4+['edit']*4
+  cache=pg.evaluate('output.preflightCache');print(cache);assert cache['hits']>=4 and cache['glyphs']==0 and cache['peak']<=60000
+- assert '4/4 páginas leídas' in pg.locator('#previewBatchSummary').inner_text()
++ assert '4/4 páginas leídas' in pg.locator('#stats55').inner_text()
+  pg.locator('.result-group:not([hidden])').evaluate_all('(groups)=>groups.forEach(g=>g.open=true)')
+  assert 'Ancho original:' in pg.locator('body').inner_text()
+diff --git a/tests/check_build.py b/tests/check_build.py
+index 032297d..c3c01ac 100644
+--- a/tests/check_build.py
++++ b/tests/check_build.py
+@@ -11,5 +11,5 @@ from build import assemble, SCRIPTS  # noqa: E402
+ 
+ def check_build():
+-    data = (ROOT / 'Editor PDF 5.4.1.html').read_bytes()
++    data = (ROOT / 'Editor PDF 5.5.1.html').read_bytes()
+     assert data == assemble(), 'Ejecuta python3 build.py antes de las pruebas.'
+     scripts = re.findall(rb'<script>(.*?)</script>', data, flags=re.S)
+diff --git a/tests/check_month_551.py b/tests/check_month_551.py
+new file mode 100644
+index 0000000..a1be994
+--- /dev/null
++++ b/tests/check_month_551.py
+@@ -0,0 +1,172 @@
++"""Aceptación del lote de 5 PDF / 9 páginas. Solo se imprimen recuentos.
++
++Comprueba agosto a diciembre de 2026. Las zonas salen del texto de entrada y
++del calendario, sin usar las cajas indicadas por el editor ni sus informes.
++"""
++import argparse
++import calendar
++import io
++import json
++import math
++import os
++import re
++import subprocess
++from collections import Counter, defaultdict
++from pathlib import Path
++
++import numpy as np
++import pymupdf as pdf
++from PIL import Image
++
++from test_matrix_551 import structure
++
++NUMBER = re.compile(r'(?:[0-3]\d([./-]))08\1(?:2026)|2026([./-])08\2[0-3]\d')
++DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
++LONG = re.compile(r'(?:' + '|'.join(DAYS) + r'),\s*(\d{1,2})\s*de\s*agosto\s*de\s*2026', re.I)
++PROTECTED = re.compile(r'generad[ao]\s*el', re.I)
++
++
++def expected(line, expand):
++    if PROTECTED.search(line):
++        return line
++
++    def month(m):
++        k = 5 if m[2] else 3
++        return m[0][:k] + '12' + m[0][k + 2:]
++
++    def written(m):
++        day = DAYS[calendar.weekday(2026, 12, int(m[1]))]
++        return f'{day}, {m[1]} de Diciembre de 2026'
++
++    line = NUMBER.sub(month, line)
++    return LONG.sub(written, line) if expand else line
++
++
++def text(raw):
++    result = subprocess.check_output(['pdftotext', '-layout', '-', '-'], input=raw, stderr=subprocess.PIPE)
++    return result.decode().splitlines()
++
++
++def pixels(raw, page, engine, scale):
++    if engine == 'mupdf':
++        pix = page.get_pixmap(matrix=pdf.Matrix(scale, scale), alpha=False)
++        return np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, pix.n)
++    index = str(page.number + 1)
++    args = [os.environ.get('PDFTOPPM', 'pdftoppm'), '-cropbox', '-r', str(72 * scale),
++            '-singlefile', '-f', index, '-l', index, '-']
++    data = subprocess.check_output(args, input=raw, stderr=subprocess.PIPE)
++    with Image.open(io.BytesIO(data)) as im:
++        return np.array(im)
++
++
++def rows(page):
++    result = defaultdict(list)
++    flags = pdf.TEXTFLAGS_RAWDICT & ~pdf.TEXT_PRESERVE_IMAGES
++    for block in page.get_text('rawdict', flags=flags)['blocks']:
++        for line in block.get('lines', []):
++            for span in line['spans']:
++                for c in span['chars']:
++                    if c['c'].strip():
++                        x, y = c['origin']
++                        result[round(y, 1)].append((x, c['c'], c['bbox'], span['size'], span['font'], span['color']))
++    return {y: sorted(items) for y, items in result.items()}
++
++
++def area(items):
++    return [func(x[2][i] for x in items) for i, func in enumerate([min, min, max, max])]
++
++
++def regions(before, after, expand, total):
++    assert before.keys() == after.keys(), 'Línea nueva o eliminada'
++    masks = []
++    for y, items in before.items():
++        target = after[y]
++        source = ''.join(x[1] for x in items)
++        result = ''.join(x[1] for x in target)
++        assert ''.join(expected(source, expand).split()) == result, 'Texto inesperado'
++        allowed = set()
++        if PROTECTED.search(source):
++            total['protegidas'] += 1
++        else:
++            for m in NUMBER.finditer(source):
++                start = m.start() + (5 if m[2] else 3)
++                masks.append(area(items[start:start + 2]))
++                allowed.update([start, start + 1])
++                total['numéricas'] += 1
++                for old, new in zip(items[start:start + 2], target[start:start + 2]):
++                    assert abs(old[0] - new[0]) <= .01 and old[3:] == new[3:], 'Cambio de estilo de una cifra'
++            m = LONG.search(source) if expand else None
++            if m:
++                total['escritas'] += 1
++                end = m.end()
++                new_end = end + len(result) - len(source)
++                delta = target[new_end][0] - items[end][0]
++                assert -.01 <= delta < 25
++                for old, new in zip(items[end:], target[new_end:]):
++                    assert old[1] == new[1] and old[3:] == new[3:] and abs(new[0] - old[0] - delta) <= .01
++                if abs(delta) > .01:
++                    assert re.match(r'\d\d:\d\d\|', source[end:]), 'Se movió algo ajeno a la hora y su detalle'
++                    total['horas desplazadas'] += 1
++                    end, new_end = len(items), len(target)
++                masks.append(area(items[m.start():end] + target[m.start():new_end]))
++                allowed.update(range(m.start(), len(items)))
++        for j, (old, new) in enumerate(zip(items, target)):
++            if j not in allowed:
++                assert old[1] == new[1] and old[3:] == new[3:]
++                assert abs(old[0] - new[0]) <= .01 and all(abs(x - z) <= .01 for x, z in zip(old[2], new[2]))
++    return masks
++
++
++def check(original, final, expand, scale):
++    total = Counter(archivos=1, idénticos=int(original == final))
++    wanted = ''.join(expected(line, expand) for line in text(original))
++    assert ''.join(wanted.split()) == ''.join(''.join(text(final)).split()), 'Texto distinto según Poppler'
++    with pdf.open(stream=original, filetype='pdf') as a, pdf.open(stream=final, filetype='pdf') as b:
++        assert len(a) == len(b) and not b.is_repaired and a.metadata == b.metadata
++        assert a.get_toc() == b.get_toc() and a.get_xml_metadata() == b.get_xml_metadata()
++        assert a.get_page_labels() == b.get_page_labels() and a.embfile_names() == b.embfile_names()
++        assert all(a.embfile_get(k) == b.embfile_get(k) for k in a.embfile_names())
++        for p, q in zip(a, b):
++            total['páginas'] += 1
++            assert structure(p) == structure(q)
++            masks = regions(rows(p), rows(q), expand, total)
++            for engine in ('mupdf', 'poppler'):
++                left, right = pixels(original, p, engine, scale), pixels(final, q, engine, scale)
++                assert left.shape == right.shape
++                diff = np.any(left != right, axis=2)
++                total[engine + '_examinados'] += diff.size
++                for x0, y0, x1, y1 in masks:
++                    box = diff[math.floor(y0 * scale):math.ceil(y1 * scale),
++                               math.floor(x0 * scale):math.ceil(x1 * scale)]
++                    assert box.any(), 'Falta un cambio visible'
++                    box[:] = False
++                total[engine + '_fuera'] += int(diff.sum())
++                assert not diff.any(), 'Píxeles modificados fuera de la selección'
++    return total
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('originales', type=Path)
++    parser.add_argument('copias', type=Path)
++    parser.add_argument('--ampliar', action='store_true', help='Se permitió ampliar las fechas escritas')
++    parser.add_argument('--escala', type=int, default=3, choices=[2, 3, 4])
++    args = parser.parse_args()
++    files = lambda d: {f.relative_to(d): f for f in d.rglob('*') if f.is_file() and f.suffix.lower() == '.pdf'}
++    source, output = files(args.originales), files(args.copias)
++    assert len(source) == 5 and source.keys() == output.keys(), 'Se esperan cinco pares con las mismas rutas'
++    total = Counter()
++    for i, (name, path) in enumerate(source.items(), 1):
++        assert not path.samefile(output[name])
++        try:
++            total.update(check(path.read_bytes(), output[name].read_bytes(), args.ampliar, args.escala))
++        except Exception as exc:
++            raise SystemExit(f'Fallo en el par {i} ({type(exc).__name__}).') from None
++    assert total['páginas'] == 9 and total['protegidas'] == 3 and total['numéricas'] == 17
++    assert total['escritas'] == (2 if args.ampliar else 0)
++    assert total['horas desplazadas'] == int(args.ampliar) and total['idénticos'] == int(not args.ampliar)
++    print(json.dumps(dict(total), ensure_ascii=False))
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/tests/run_541.py b/tests/run_541.py
+index a4f1c70..cad91d5 100644
+--- a/tests/run_541.py
++++ b/tests/run_541.py
+@@ -15,5 +15,6 @@ PYTHON=['verify_outputs_486','verify_adaptive_540','verify_clearance_486','brows
+         'browser_preflight_490','browser_calendar_510','browser_layout_520','browser_plan_530',
+         'browser_adaptive_540','test_archives','test_date_list','test_dates','test_outlines',
+-        'test_protection','test_responsive','test_review_times','test_words','browser_dates_541']
++        'test_protection','test_responsive','test_review_times','test_words','browser_dates_541',
++        'test_input_output','test_matrix_551']
+ def main():
+     arg=argparse.ArgumentParser()
+diff --git a/tests/test_archives.py b/tests/test_archives.py
+index 4a1f7c0..ecb4d8d 100644
+--- a/tests/test_archives.py
++++ b/tests/test_archives.py
+@@ -74,4 +74,7 @@ def test_archives():
+         assert load('lote.zip', make_zip(normal)) == {'docs': None, 'docs/a.pdf': 'abc', 'vacio.txt': ''}
+         assert load('otro.zip', make_zip64(simple)) == {'a.pdf': 'abc'}
++        corrupt = make_zip(simple)
++        pack_into('<I', corrupt, corrupt.index(b'PK\x01\x02') + 16, crc32(b'abd'))
++        assert 'CRC' in load('dano.zip', corrupt)
+         assert 'Ruta inválida' in load('rutas.zip', make_zip([('../a.pdf', b'abc')]))
+         encrypted = make_zip(simple)
+@@ -106,4 +109,5 @@ def test_archives():
+         }""")
+         # Modo ampliado explícito: límite comprimido aumenta, límites de seguridad restantes no cambian.
++        page.click('details.limits > summary')
+         page.check('#largeArchiveMode')
+         assert page.evaluate('activeArchiveLimits()') == {'entries':2000,'packedMiB':256,'unpackedMiB':256}
+diff --git a/tests/test_date_list.py b/tests/test_date_list.py
+index 48012ac..3296dcc 100644
+--- a/tests/test_date_list.py
++++ b/tests/test_date_list.py
+@@ -25,5 +25,5 @@ def test_date_list():
+         # La lista manual permite editar texto sin abrir los ajustes de fechas.
+         assert page.is_hidden('#sourceYear') and page.is_hidden('#reviewOrder')
+-        assert 'fechas' not in page.inner_text('#plan46')
++        assert page.is_visible('#runStatus') and 'fechas' not in page.inner_text('#runStatus')
+         assert page.evaluate("""[...document.querySelectorAll('[aria-describedby]')].every(el =>
+           el.getAttribute('aria-describedby').split(' ').every(id => document.getElementById(id)))""")
+diff --git a/tests/test_dates.py b/tests/test_dates.py
+index 528036b..31006e1 100644
+--- a/tests/test_dates.py
++++ b/tests/test_dates.py
+@@ -49,4 +49,7 @@ def check_calendar(p):
+         p.click('#searchOptions > summary')
+     p.uncheck('#wholeWord')
++    assert not p.is_checked('#alignHeader43')
++    p.locator('#tools46 > summary').click()
++    p.check('#alignHeader43')
+     # Huella observada directamente en 4.7 para agosto → octubre con opciones predeterminadas.
+     assert p.evaluate('async()=>hashText45(settingsKey(dateConfig(),monthlyPairs(dateConfig(),true),true))') == \
+diff --git a/tests/test_input_output.py b/tests/test_input_output.py
+new file mode 100644
+index 0000000..46caf61
+--- /dev/null
++++ b/tests/test_input_output.py
+@@ -0,0 +1,245 @@
++"""Compara la entrada con la descarga, el ZIP y sus vistas. Solo datos sintéticos."""
++import argparse
++import io
++import json
++import shutil
++from pathlib import Path
++from zipfile import ZIP_DEFLATED, ZipFile
++
++import pymupdf as pdf
++from PIL import Image
++from playwright.sync_api import sync_playwright
++from reportlab.pdfgen.canvas import Canvas
++
++from test_dates import APP, pdf as simple_pdf
++
++
++def specimen():
++    buf = io.BytesIO()
++    c = Canvas(buf, pagesize=(490, 340), invariant=True)
++    c.setTitle('Control de integridad')
++    for i in range(2):
++        c.setFont('Helvetica', 14)
++        c.bookmarkPage(f'p{i}')
++        c.addOutlineEntry(f'Página {i+1}', f'p{i}')
++        for x, y, text in [
++            (40, 300, 'Ingreso:'), (175, 300, '01/01/2026  07:25'),
++            (40, 276, 'Última evolución:'), (200, 276, f'{15+i}/09/2026'), (303, 276, '10:45'),
++            (40, 252, 'Profesional:'), (175, 252, 'Ejemplo'),
++            (45, 195, 'Prueba de texto'), (45, 165, 'Casa' if i == 0 else 'Estable'),
++            (45, 104, 'Plaza'), (45, 68, 'Texto intacto')]:
++            c.drawString(x, y, text)
++        c.rect(40, 51, 250, 40, stroke=1, fill=0)
++        c.linkURL('https://example.invalid/', (45, 66, 130, 85))
++        c.showPage()
++    c.save()
++    with pdf.open(stream=buf.getvalue(), filetype='pdf') as doc:
++        doc.embfile_add('control.txt', b'Adjunto de prueba.')
++        doc.set_xml_metadata('<x:xmpmeta xmlns:x="adobe:ns:meta/"><dato>Prueba</dato></x:xmpmeta>')
++        doc.set_page_labels([{'startpage': 0, 'prefix': 'Control-', 'style': 'D'}])
++        return doc.tobytes()
++
++
++def idle(page):
++    page.wait_for_function('!busy && !activeFlow50', timeout=90000)
++
++
++def apply(page, src, dest, expected):
++    page.fill('.findBox', src)
++    page.fill('.replBox', dest)
++    page.click('#previewBatchBtn')
++    idle(page)
++    assert page.is_enabled('#runBtn')
++    page.click('#runBtn')
++    idle(page)
++    assert page.evaluate('output.matches') == expected, page.inner_text('#counts46')
++
++
++def result_bytes(page):
++    return bytes(page.evaluate("""async () => {
++        const r = output.results.get('control.pdf');
++        return [...new Uint8Array(await r.blob.arrayBuffer())];
++    }"""))
++
++
++def compare(original, final):
++    with pdf.open(stream=original, filetype='pdf') as a, pdf.open(stream=final, filetype='pdf') as b:
++        assert len(a) == len(b) == 2 and a.metadata == b.metadata
++        assert a.get_toc() == b.get_toc() and a.get_page_labels() == b.get_page_labels()
++        assert a.embfile_get('control.txt') == b.embfile_get('control.txt')
++        assert a.get_xml_metadata() == b.get_xml_metadata()
++        for j, (src, dst) in enumerate(zip(a, b)):
++            assert src.mediabox == dst.mediabox and src.cropbox == dst.cropbox and src.rotation == dst.rotation
++            links = lambda pg: [(x['kind'], x['from'], x.get('uri')) for x in pg.get_links()]
++            assert links(src) == links(dst)
++            assert dst.get_text() == src.get_text().replace('Casa', 'Edificio comercial')
++            if j == 1:
++                assert src.get_pixmap(dpi=216).samples == dst.get_pixmap(dpi=216).samples
++                continue
++            left = src.search_for('Casa')[0]
++            right = dst.search_for('Edificio comercial')[0]
++            assert left.tl == right.tl and right.width > left.width + 64
++            zone = (left | right) + (-1, -1, 1, 1)
++            assert src.get_pixmap(dpi=216, clip=zone).samples != dst.get_pixmap(dpi=216, clip=zone).samples
++            for region in [(0, 0, 490, zone.y0), (0, zone.y1, 490, 340),
++                           (0, zone.y0, zone.x0, zone.y1), (zone.x1, zone.y0, 490, zone.y1)]:
++                args = dict(dpi=216, clip=pdf.Rect(region))
++                assert src.get_pixmap(**args).samples == dst.get_pixmap(**args).samples
++            return_right = right.x1
++        return return_right
++
++
++def views(p, right, captures):
++    assert p.evaluate('output.results.get("control.pdf").edits[0].box[2]') >= right
++    p.evaluate("document.querySelectorAll('details.result-group').forEach(d=>d.open=true)")
++    for width, height in [(1440, 900), (768, 920), (390, 844), (360, 640)]:
++        p.set_viewport_size(dict(width=width, height=height))
++        p.locator('.compare-button').click()
++        p.wait_for_function('!byId("compareZoom").disabled')
++        assert p.locator('#compareLocation option').count() == 3
++        p.select_option('#compareLocation', index=1)
++        if captures:
++            p.locator('#comparison').screenshot(path=captures / f'vista-{width}.png')
++        for zoom in ['1', '1.5', '2', '3', '4']:
++            p.select_option('#compareZoom', zoom)
++            assert p.evaluate("""() => {
++                const a=byId('compareBefore'),b=byId('compareAfter'),d=byId('comparison');
++                return !byId('compareMessage').textContent && d.scrollWidth<=d.clientWidth+1 &&
++                  a.width>0 && a.height>0 && a.width===b.width && a.height===b.height &&
++                  a.clientWidth===b.clientWidth && a.clientHeight===b.clientHeight;
++            }""")
++        p.evaluate("byId('compareBefore').parentElement.scrollTo(96,48)")
++        p.wait_for_function("""() => {
++          const a=byId('compareBefore').parentElement,b=byId('compareAfter').parentElement;
++          return a.scrollLeft>0 && a.scrollLeft===b.scrollLeft && a.scrollTop===b.scrollTop;
++        }""")
++        p.select_option('#compareLocation', index=2)
++        assert p.evaluate("byId('compareBefore').toDataURL()===byId('compareAfter').toDataURL()")
++        p.keyboard.press('Escape')
++        p.wait_for_function("!byId('comparison').open")
++    p.set_viewport_size(dict(width=1440, height=900))
++
++
++def check_zip(p, final):
++    p.click('#zipBtn')
++    idle(p)
++    with p.expect_download() as saved:
++        p.click('#zipReady')
++    with ZipFile(saved.value.path()) as z:
++        assert z.testzip() is None
++        assert z.read('control.pdf') == final
++        assert z.read('auxiliar.txt') == b'Casa'
++        assert json.loads(z.read('Reportes/manifiesto.json'))[0]['aplicados'] == 1
++        imgs = [k for k in z.namelist() if k.endswith('.png')]
++        assert len(imgs) == 2
++        sizes = []
++        for i in imgs:
++            with Image.open(io.BytesIO(z.read(i))) as img:
++                sizes.append(img.size)
++                # El borde derecho del reemplazo crece más de 64 puntos.
++                # Aun así debe quedar margen blanco en la imagen completa.
++                luma = img.convert('L')
++                assert luma.getextrema()[0] < 50
++                assert luma.crop((int(img.width*.84), 0, img.width, img.height)).getextrema()[0] > 245
++        assert sizes[0] == sizes[1]
++
++
++def check_composition(p):
++    # Falla deliberada después de dos pasadas válidas. Comprobar que el estado
++    # previo no se modifica si la copia final tiene contenido ajeno a las reglas.
++    assert p.evaluate("""async () => {
++        const prev=output.results.get('control.pdf');
++        const next=await processFile({name:prev.name,file:prev.blob},
++          [{find:'Plaza',repl:'Parque'}],true,true,false);
++        if (next.matches!==2) throw Error('No se ejecutó la segunda sustitución');
++        const input=await next.blob.arrayBuffer();
++        for (const type of ['ink','meta','xml','page']) {
++          const d=await PDFLib.PDFDocument.load(input,{updateMetadata:false});
++          if (type==='ink') d.getPage(0).drawRectangle({x:310,y:110,width:20,height:20});
++          if (type==='meta') d.setTitle('Alterado');
++          if (type==='xml') d.catalog.delete(PDFLib.PDFName.of('Metadata'));
++          if (type==='page') d.addPage();
++          let rejected=false;
++          try {await combineCorrections(prev,{...next,blob:new Blob([await saveTextChanges(d)])});}
++          catch (e) {rejected=e.message.includes('difiere del original');}
++          if (!rejected || prev.matches!==1) throw Error('Cambio ajeno aceptado: '+type);
++        }
++        await combineCorrections(prev,next);
++        return next.matches===3 && next.originalFile===prev.originalFile && next.edits.length===3 &&
++          next.verification.checkedPages===2 && prev.matches===1;
++    }""")
++
++
++def run(browser_name='chromium', captures=None):
++    if captures:
++        captures.mkdir(parents=True, exist_ok=True)
++    with sync_playwright() as tools:
++        engine = getattr(tools, browser_name)
++        args = {'executable_path': shutil.which('chromium')} if browser_name == 'chromium' else {}
++        b = engine.launch(headless=True, **args)
++        p = b.new_page(offline=True, accept_downloads=True, viewport=dict(width=1440, height=900))
++        errors, external = [], []
++        p.on('pageerror', lambda err: errors.append(str(err)))
++        if browser_name == 'chromium':
++            p.route('https://editor.test/', lambda r: r.fulfill(path=APP, content_type='text/html'))
++            p.goto('https://editor.test/')
++        else:
++            p.goto(APP.as_uri())
++        p.on('request', lambda r: external.append(r.method) if r.url.startswith(('http:', 'https:')) else None)
++        p.evaluate('window.showSaveFilePicker=undefined')
++        p.click('#tools46 > summary')
++        assert not p.is_checked('#alignHeader43')
++        p.uncheck('#zip46')
++        raw = specimen()
++        buf = io.BytesIO()
++        with ZipFile(buf, 'w', ZIP_DEFLATED) as z:
++            z.writestr('control.pdf', raw)
++            z.writestr('auxiliar.txt', b'Casa')
++        p.set_input_files('#fileInput', dict(name='lote.zip', mimeType='application/zip', buffer=buf.getvalue()))
++        idle(p)
++        apply(p, 'Inexistente', 'Cambio', 0)
++        assert result_bytes(p) == raw
++        p.check('#alignHeader43')
++        assert p.evaluate('!output && !preparedArchive && !preparedPlan53')
++        apply(p, 'Inexistente', 'Cambio', 0)
++        assert result_bytes(p) == raw
++        apply(p, 'Casa', 'Edificio comercial', 1)
++        assert p.evaluate("!output.results.get('control.pdf').aligned")
++        final = result_bytes(p)
++        right = compare(raw, final)
++        views(p, right, captures)
++        check_zip(p, final)
++        check_composition(p)
++        p.click('#spacing43')
++        idle(p)
++        assert p.evaluate("""() => {const r=output.results.get('control.pdf');
++          return r.matches===1 && r.aligned===2 && r.verification.checkedPages===2;}""")
++        with pdf.open(stream=result_bytes(p), filetype='pdf') as doc:
++            assert doc[0].search_for('Edificio comercial') and doc[1].search_for('Estable')
++        apply(p, '15/09/2026', '15/10/2026', 1)
++        assert p.evaluate("output.results.get('control.pdf').aligned===1")
++        with pdf.open(stream=raw, filetype='pdf') as a, pdf.open(stream=result_bytes(p), filetype='pdf') as d:
++            assert d[0].search_for('15/10/2026') and not d[0].search_for('15/09/2026')
++            assert d[1].get_pixmap(dpi=216).samples == a[1].get_pixmap(dpi=216).samples
++        p.click('#clearFiles')
++        protected = simple_pdf('Fecha: 04/08/2026 10:06', 'Documento generado el 04/08/2026 12:00')
++        p.set_input_files('#fileInput', dict(name='control.pdf', mimeType='application/pdf', buffer=protected))
++        idle(p)
++        apply(p, '04/08/2026', '04/10/2026', 0)
++        assert result_bytes(p) == protected
++        p.click('#dateOptions > summary')
++        p.select_option('#reviewOrder', 'dmy')
++        apply(p, '04/08/2026', '04/10/2026', 1)
++        with pdf.open(stream=result_bytes(p), filetype='pdf') as d:
++            assert d[0].search_for('04/10/2026 10:06') and d[0].search_for('04/08/2026 12:00')
++        assert not errors and not external, (errors, external)
++        print(browser_name, b.version, 'OK · originales, vistas, zoom, ZIP, campos protegidos y pasadas múltiples')
++        b.close()
++
++
++if __name__ == '__main__':
++    parser = argparse.ArgumentParser()
++    parser.add_argument('--browser', choices=('chromium', 'firefox'), default='chromium')
++    parser.add_argument('--captures', type=Path)
++    args = parser.parse_args()
++    run(args.browser, args.captures)
+diff --git a/tests/test_matrix_551.py b/tests/test_matrix_551.py
+new file mode 100644
+index 0000000..683bc5f
+--- /dev/null
++++ b/tests/test_matrix_551.py
+@@ -0,0 +1,239 @@
++"""Regresión de 46 entradas y 12 reglas con MuPDF y Poppler, sin documentos personales."""
++import base64
++import io
++import math
++import os
++import shutil
++import subprocess
++from collections import Counter
++from pathlib import Path
++from tempfile import TemporaryDirectory
++
++import pymupdf as fitz
++from PIL import Image, ImageChops
++from playwright.sync_api import sync_playwright
++from reportlab.pdfbase import pdfmetrics
++from reportlab.pdfbase.ttfonts import TTFont
++from reportlab.pdfgen.canvas import Canvas
++
++# Regla, búsqueda, destino, documentos con cambios, sustituciones permitidas.
++CASES = [
++    ('palabra', 'Casa', 'Mesa', 16, 18),
++    ('ausente', 'Irrepetible', 'Mesa', 0, 0),
++    ('larga', 'Casa', 'Edificio comercial', 13, 15),
++    ('mes', '', '', 8, 9),
++    ('frase', 'Casa Azul', 'Mesa Roja', 4, 4),
++    ('corta', 'Casa', 'A', 31, 44),
++    ('parcial', 's', 'n', 1, 1),
++    ('idéntica', 'Casa', 'Casa', 0, 0),
++    ('borrado', 'Casa', '', 31, 44),
++    ('acentos', 'Árbol', 'Niño', 1, 1),
++    ('fecha', '15/09/2026', '15/10/2026', 6, 7),
++    ('flexible', 'Casa', 'Maquinaria', 31, 44),
++]
++
++
++def make(d):
++    pdfmetrics.registerFont(TTFont('Vera', 'Vera.ttf'))
++
++    def pdf(n, lines, font='Helvetica', deco=None):
++        c = Canvas(str(d / (n + '.pdf')), pagesize=(490, 320), invariant=True)
++        c.setFont(font, 14)
++        for j, s in enumerate(lines):
++            if s == '--':
++                c.showPage()
++                c.setFont(font, 14)
++                continue
++            if isinstance(s, str):
++                c.drawString(45, 278 - 28 * j, s)
++            else:
++                c.drawString(*s)
++        if deco:
++            deco(c)
++        c.showPage()
++        c.save()
++
++    def header(x=200, space=103, y=0):
++        return [
++            (40, 250 - y, 'Ingreso:'), (175, 250 - y, '01/01/2026  07:25'),
++            (40, 226 - y, 'Última evolución:'), (x, 226 - y, '15/09/2026'),
++            (x + space, 226 - y, '10:45'), (40, 202 - y, 'Profesional:'), (175, 202 - y, 'Ejemplo')
++        ]
++
++    pdf('01-normal', ['Prueba inicial', 'Casa Azul, casa y CASAS.', 'Fijo'])
++    pdf('02-final', ['Prueba', 'Casa'])
++    pdf('03-texto-largo', ['Casa', '--', 'Texto en otra página'])
++    pdf('04-sin-cambio', ['Prueba completa', 'Campo estable'])
++    pdf('05-cabecera', header())
++    pdf('06-cabeceraPalabra', header() + [(45, 150, 'Casa')])
++    pdf('07-cabeceraSinHora', header(185)[:4])
++    pdf('08-ancho', [(45, 230, 'Casa'), (81, 230, 'Z')])
++    pdf('09-grid', [(45, 230, 'Casa')], deco=lambda c: c.rect(40, 222, 43, 25))
++    pdf('10-cabeceraPagina', header() + ['--', (45, 150, 'Casa')])
++    pdf('11-fecha', ['Evolución: 15/09/2026 12:01', 'Fecha de nacimiento: 15/09/2026', 'Antecedentes: 15/09/2026'])
++    pdf('12-fechaISO', ['Evolución: 2026-09-15 12:01', 'Ingreso: 2026-07-09', 'Fecha de nacimiento: 2026-09-15'])
++    pdf('13-fechaTexto', ['Evolución: 15 de Septiembre de 2026 12:01'])
++    pdf('14-fechaContexto', ['Factura: 15/09/2026', 'Código: 2026-09-15', 'Período: 2026-09'])
++    pdf('15-muchos', ['Casa Casa Casa', 'Prueba', 'Casa Casa'])
++    pdf('16-courier', ['Casa Azul'], 'Courier')
++    pdf('17-times', ['Casa Azul'], 'Times-Roman')
++    pdf('18-negrita', ['Casa Azul'], 'Helvetica-Bold')
++    pdf('19-rojo', [], deco=lambda c: (c.setFillColorRGB(0.7, 0.1, 0.4), c.drawString(60, 180, 'Casa Roja')))
++    pdf('20-incrustado', ['Casa Azul', 'Mesa Roja'], 'Vera')
++    pdf('21-comentario', ['Casa'], deco=lambda c: c.addLiteral('% /ByteRange [0 7 14 21]'))
++    pdf('22-rótulo', ['Casa', 'Rótulo', 'Árbol, niño y pingüino.'])
++    pdf('23-cabeceras', header(188, 85) + header(204, 92, 105))
++    pdf('24-doble', ['Casa Azul Casa Azul', 'CAMPO DE PRUEBA'])
++    pdf('25-sola', ['Casa'])
++    pdf('26-unido', ['Casablanca', 'UnaCASA', 'casa1', 'La Casa', 'áCasa', 'casas'])
++    pdf('27-enlaces', ['Casa', 'Documento de ejemplo'], deco=lambda c: c.linkURL('https://example.invalid', (45, 245, 180, 266)))
++    pdf('28-largo', [(10, 177, 'Casa')])
++    pdf('29-cerca', [(420, 186, 'Casa')])
++    pdf('30-tres', ['Casa', '--', 'Casa', '--', 'Casa'])
++    pdf('31-conEspacios', ['Esta Casa tiene varios espacios'])
++    pdf('32-lateral', ['Casa'], deco=lambda c: (c.saveState(), c.translate(195, 50), c.rotate(90), c.drawString(0, 0, 'Casa'), c.restoreState()))
++    pdf('33-no-visible', ['Fijo'], deco=lambda c: c.addLiteral('BT /F1 12 Tf 3 Tr 1 0 0 1 60 150 Tm (Casa) Tj ET'))
++    pdf('34-vacio', [])
++    pdf('35-protegido', ['Casa'])
++    doc = fitz.open(d / '35-protegido.pdf')
++    b = doc.tobytes(encryption=fitz.PDF_ENCRYPT_AES_256, user_pw='muestra', owner_pw='control')
++    doc.close()
++    (d / '35-protegido.pdf').write_bytes(b)
++    pdf('36-fechaFinal', ['Última evolución: 15/09/2026 10:45'])
++    pdf('37-acro', ['Casa', 'Fijo'], deco=lambda c: c.acroForm.textfield(name='texto', x=60, y=60, width=170, height=20, value='Ejemplo'))
++    pdf('38-entrada', ['Mesa', 'Azul'])
++    pdf('39-margen', [(26, 12, 'Casa')])
++    pdf('40-especial', ['Casa (datos) \\ []'])
++    for rot in (90, 180, 270):
++        doc = fitz.open(d / '01-normal.pdf')
++        doc[0].set_rotation(rot)
++        doc.save(d / f'R{rot}.pdf')
++        doc.close()
++    doc = fitz.open(d / '01-normal.pdf')
++    doc[0].set_cropbox(fitz.Rect(30, 15, 460, 280))
++    doc.save(d / 'Crop.pdf')
++    doc.close()
++    (d / 'mal.pdf').write_bytes(b'no es un pdf')
++    (d / 'cero.pdf').write_bytes(b'')
++
++
++def apply_rule(page, paths, case, src, dest):
++    if page.is_visible('#clearFiles'):
++        page.click('#clearFiles')
++    page.set_input_files('#fileInput', paths)
++    page.wait_for_function('n=>!busy && Number(byId("pdfCount").textContent)===n', arg=len(paths))
++    # Activar la alineación para detectar cualquier cambio en cabeceras ajenas a la regla.
++    page.evaluate("""opts=>{
++        for (const [id,checked] of Object.entries(opts)) {
++            const el=byId(id);
++            el.checked=checked;
++            el.dispatchEvent(new Event('change',{bubbles:true}));
++        }
++    }""", dict(zip46=False, alignHeader43=True, wholeWord=case != 'parcial', matchCase=False,
++               repair46=True, ocrEnabled=False))
++    page.select_option('#fitMode54', 'flexible' if case == 'flexible' else 'faithful')
++    if case == 'mes':
++        page.select_option('#ruleBlock', 'months')
++        page.check('#monthBlocks input[value="9"]')
++        page.check('#targetMonthGrid input[value="10"]')
++    else:
++        page.select_option('#ruleBlock', 'manual')
++        page.fill('.findBox', src)
++        page.fill('.replBox', dest)
++    page.click('#previewBatchBtn')
++    page.wait_for_function('!busy', timeout=60000)
++    page.click('#runBtn')
++    page.wait_for_function('!busy && !!output', timeout=120000)
++    return page.evaluate("""async()=>Promise.all([...output.results].map(async ([name,r])=>{
++        const reader=new FileReader();
++        const data=await new Promise((resolve,reject)=>{
++            reader.onerror=()=>reject(reader.error);
++            reader.onload=()=>resolve(reader.result.split(',')[1]);
++            reader.readAsDataURL(r.blob);
++        });
++        return {name,edits:r.edits||[],matches:r.matches,aligned:r.aligned,data};
++    }))""")
++
++
++def structure(page):
++    return (
++        page.mediabox, page.cropbox, page.trimbox, page.bleedbox, page.artbox, page.rect,
++        page.rotation, page.get_label(),
++        [(l['kind'], l['from'], l.get('uri'), l.get('to'), l.get('page')) for l in page.get_links()],
++        [(a.type, a.rect, a.info, a.flags) for a in page.annots()],
++        [(w.field_name, w.field_type, w.field_value, w.rect) for w in page.widgets()],
++        [(i['digest'], i['bbox'], i['transform']) for i in page.get_image_info(hashes=True)],
++    )
++
++
++def render(data, page, engine):
++    if engine == 'mupdf':
++        pixels = page.get_pixmap(dpi=144, alpha=False)
++        return Image.frombytes('RGB', (pixels.width, pixels.height), pixels.samples)
++    cmd = [os.environ.get('PDFTOPPM', 'pdftoppm'), '-r', '144', '-cropbox', '-singlefile',
++           '-f', str(page.number + 1), '-l', str(page.number + 1), '-']
++    raw = subprocess.check_output(cmd, input=data, stderr=subprocess.PIPE)
++    with Image.open(io.BytesIO(raw)) as image:
++        return image.convert('RGB')
++
++
++def compare(source, final, edits, key):
++    with fitz.open(stream=source, filetype='pdf') as a, fitz.open(stream=final, filetype='pdf') as b:
++        assert not b.is_repaired and len(a) == len(b) and a.metadata == b.metadata, key
++        assert a.get_toc() == b.get_toc() and a.get_xml_metadata() == b.get_xml_metadata(), key
++        for i, (p, q) in enumerate(zip(a, b), 1):
++            assert structure(p) == structure(q), (key, i)
++            areas = [rect for e in edits if e['page'] == i for rect in (e.get('areas') or [e['box']])]
++            if not areas:
++                assert p.get_text() == q.get_text(), (key, i)
++            for engine in ('mupdf', 'poppler'):
++                left, right = render(source, p, engine), render(final, q, engine)
++                assert left.size == right.size, (key, i, engine)
++                diff = ImageChops.difference(left, right)
++                assert bool(diff.getbbox()) == bool(areas), (key, i, engine)
++                for x0, y0, x1, y1 in areas:
++                    bounds = (math.floor(x0*2), math.floor(y0*2), math.ceil(x1*2), math.ceil(y1*2))
++                    diff.paste((0, 0, 0), bounds)
++                assert not diff.getbbox(), (key, i, engine, diff.getbbox())
++        return len(a)
++
++
++def run():
++    from test_dates import APP
++
++    with sync_playwright() as tools, TemporaryDirectory() as tmp:
++        make(Path(tmp))
++        paths = sorted(Path(tmp).glob('*.pdf'))
++        original = {f.name: f.read_bytes() for f in paths}
++        assert len(original) == 46
++        browser = tools.chromium.launch(executable_path=shutil.which('chromium'), headless=True)
++        page = browser.new_page(offline=True, locale='es-ES')
++        errors = []
++        page.on('pageerror', lambda err: errors.append(str(err)))
++        page.route('https://editor.test/', lambda r: r.fulfill(path=APP, content_type='text/html'))
++        page.goto('https://editor.test/')
++        total = Counter()
++        for case, src, dest, changed, count in CASES:
++            records = apply_rule(page, paths, case, src, dest)
++            assert len(records) == 46 and {r['name'] for r in records} == set(original), case
++            assert sum(r['matches'] for r in records) == count, case
++            assert sum(bool(r['matches']) for r in records) == changed, case
++            for rec in records:
++                name = rec['name']
++                key = (case, name)
++                source, final = original[name], base64.b64decode(rec['data'], validate=True)
++                assert (source != final) == bool(rec['matches']), key
++                if case not in ('mes', 'fecha'):
++                    assert not rec['aligned'], key
++                if source != final:
++                    total['páginas comparadas'] += compare(source, final, rec['edits'], key)
++            total.update(dict(casos=len(records), cambios=count, modificados=changed, intactos=len(records)-changed))
++            print(case, changed, 'PDF modificados,', count, 'sustituciones', flush=True)
++        assert not errors, errors
++        assert all(original[f.name] == f.read_bytes() for f in paths)
++        print(dict(total))
++        browser.close()
++
++
++if __name__ == '__main__':
++    run()

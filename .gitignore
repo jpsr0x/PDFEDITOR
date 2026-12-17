@@ -1,0 +1,26 @@
+# Salidas de build.py y build_linked.py
+/Editor PDF *.html
+/portable/
+
+# Pruebas y entornos locales
+/resultados/
+/vistas/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+
+# Documentos de trabajo y lotes exportados
+*.pdf
+!tests/fixtures/*.pdf
+*.zip
+*.rar
+/originales/
+/salida_fiel/
+/salida_ampliada/
+
+# Configuración privada
+.env
+.env.*
+!.env.example
