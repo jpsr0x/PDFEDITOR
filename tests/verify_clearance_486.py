@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import sys, tempfile, subprocess
 import fitz
@@ -11,7 +12,7 @@ with tempfile.TemporaryDirectory() as t:
   assert a[0].get_text(sort=True)==b[0].get_text(sort=True)
   assert a[0].get_pixmap(dpi=144).samples==b[0].get_pixmap(dpi=144).samples
  for file,name in [(p,'model'),(actual,'actual')]:
-  subprocess.run(['pdftoppm','-r','144','-png','-singlefile',str(file),str(Path(t)/name)],check=True)
+  subprocess.run([os.environ.get('PDFTOPPM', 'pdftoppm'),'-r','144','-png','-singlefile',str(file),str(Path(t)/name)],check=True)
  from PIL import Image,ImageChops
  with Image.open(Path(t)/'model.png') as a,Image.open(Path(t)/'actual.png') as b:
   assert ImageChops.difference(a.convert('RGB'),b.convert('RGB')).getbbox() is None

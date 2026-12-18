@@ -1,9 +1,9 @@
 """El texto seleccionable y los contornos independientes deben coincidir."""
 from pathlib import Path
-import shutil
 
 import pymupdf
 from playwright.sync_api import sync_playwright
+from browser_support import chromium_path
 
 APP, = Path(__file__).resolve().parents[1].glob('Editor PDF *.html')
 
@@ -67,7 +67,7 @@ def test_outlines():
     assert read(unused)[0] == 'LI' and read(unused)[1] != read(original)[1]
     assert read(unused)[1] == read(document('IL', draw=False))[1]
     with sync_playwright() as tools:
-        browser = tools.chromium.launch(executable_path=shutil.which('chromium'), headless=True)
+        browser = tools.chromium.launch(executable_path=chromium_path(), headless=True)
         page = browser.new_page(offline=True)
         page.route('https://editor.test/', lambda route: route.fulfill(path=APP, content_type='text/html'))
         page.goto('https://editor.test/')

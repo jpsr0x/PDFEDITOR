@@ -2,11 +2,11 @@
 from base64 import b64encode
 from io import BytesIO
 from pathlib import Path
-import shutil
 from struct import pack, pack_into
 from zipfile import ZipFile, ZIP_DEFLATED
 from zlib import crc32
 from playwright.sync_api import sync_playwright
+from browser_support import chromium_path
 
 APP, = Path(__file__).resolve().parents[1].glob('Editor PDF *.html')
 
@@ -49,7 +49,7 @@ def make_rar(declared=3, volume=False, encrypted=False):
 
 def test_archives():
     with sync_playwright() as tools:
-        browser = tools.chromium.launch(executable_path=shutil.which('chromium'), headless=True)
+        browser = tools.chromium.launch(executable_path=chromium_path(), headless=True)
         page = browser.new_page(offline=True)
         page.route('https://editor.test/', lambda route: route.fulfill(path=APP, content_type='text/html'))
         page.set_content(APP.read_text(),wait_until='domcontentloaded',timeout=60000)
@@ -73,6 +73,10 @@ def test_archives():
         normal = [('docs/', b''), ('docs/a.pdf', b'abc'), ('vacio.txt', b'')]
         assert load('lote.zip', make_zip(normal)) == {'docs': None, 'docs/a.pdf': 'abc', 'vacio.txt': ''}
         assert load('otro.zip', make_zip64(simple)) == {'a.pdf': 'abc'}
+        divided = make_zip64(simple)
+        pack_into('<I', divided, divided.index(b'PK\x06\x07') + 16, 2)
+        assert 'volúmenes' in load('partido.zip', divided)
+        assert 'CRC' in load('vacio.zip', make_zip(simple, 0), read=False)
         corrupt = make_zip(simple)
         pack_into('<I', corrupt, corrupt.index(b'PK\x01\x02') + 16, crc32(b'abd'))
         assert 'CRC' in load('dano.zip', corrupt)

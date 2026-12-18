@@ -108,6 +108,7 @@ function ocrLineChanges(words, rules, config) {
 
 async function scannedReplacements(page, rules, mupdf, report,readOnly=false) {
   const scale = 2;
+  if (!canRasterizePage(page, scale)) throw new Error('Página demasiado grande para el OCR.');
   const pixmap = page.toPixmap(mupdf.Matrix.scale(scale, scale), mupdf.ColorSpace.DeviceRGB, true);
   const canvas = document.createElement('canvas');
   try {

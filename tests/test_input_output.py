@@ -2,13 +2,13 @@
 import argparse
 import io
 import json
-import shutil
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import pymupdf as pdf
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from browser_support import chromium_path
 from reportlab.pdfgen.canvas import Canvas
 
 from test_dates import APP, pdf as simple_pdf
@@ -175,7 +175,7 @@ def run(browser_name='chromium', captures=None):
         captures.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as tools:
         engine = getattr(tools, browser_name)
-        args = {'executable_path': shutil.which('chromium')} if browser_name == 'chromium' else {}
+        args = {'executable_path': chromium_path()} if browser_name == 'chromium' else {}
         b = engine.launch(headless=True, **args)
         p = b.new_page(offline=True, accept_downloads=True, viewport=dict(width=1440, height=900))
         errors, external = [], []

@@ -20,6 +20,7 @@ const blockCodes={
   ADMISSION_PROTECTED:['Ingreso conservado','El campo de ingreso queda protegido, incluida su etiqueta.'],
   LAYOUT_REVIEW:['Alineación por comprobar','No se pudo verificar el espacio y la posición de los caracteres. Se conservó la distribución anterior.'],
   SIGNED_BLOCK:['Posible firma digital','Se detectaron indicios de firma. Se conserva el original sin validar la firma.'],
+  PAGE_RASTER_LIMIT:['Página demasiado grande','Se conserva el original porque la página excede el límite de memoria para la verificación visual.'],
   OCR_HEADER_CHECK:['Encabezado en imagen','Comprueba las fechas y la distribución de la imagen. No se modificó el encabezado.']
 };
 const bounds43=g=>g.map(x=>glyphBox(x.quad)).reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])]);

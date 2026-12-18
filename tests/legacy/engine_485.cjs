@@ -1,17 +1,6 @@
-const fs=require('fs'),vm=require('vm'),path=require('path');
-const root=process.argv[2]||path.resolve(__dirname,'..'), fixtures=process.argv[3]||path.join(__dirname,'fixtures');
-const asset=n=>fs.readFileSync(path.join(root,'assets',n+'.html'),'utf8');
-const elements=new Map();
-const values={ruleBlock:'manual',reviewOrder:'dmy',slashOrder:'dmy',sourceYear:'2026',targetYear:'2026'};
-const element=id=>{if(!elements.has(id))elements.set(id,{value:values[id]||'',checked:id==='preserveOriginalDesign'||id==='wholeWord',addEventListener(){},querySelector(){return {value:'10'}},querySelectorAll(){return []}});return elements.get(id)};
-global.document={getElementById:element};
-// Node has Blob but not the browser FileReader that JSZip uses for Blob input.
-global.FileReader=class {readAsArrayBuffer(blob){blob.arrayBuffer().then(result=>{this.result=result;this.onload?.({target:this});},error=>this.onerror?.({target:{error}}));}};
-for(const name of ['pdf-lib','jszip'])vm.runInThisContext(asset(name).match(/<script>([\s\S]*?)<\/script>/)[1]);
-const muAsset=asset('mupdf');element('local-mupdf-zip').textContent=muAsset.match(/id="local-mupdf-zip">([^<]+)/)[1];
-vm.runInThisContext(muAsset.match(/<script>([\s\S]*?)<\/script>/)[1]);
-const scripts=fs.readFileSync(path.join(root,'build.py'),'utf8').match(/SCRIPTS = \(([\s\S]*?)\)/)[1].match(/"[^"]+"/g).map(JSON.parse).filter(n=>n!=='events');
-vm.runInThisContext(scripts.map(n=>fs.readFileSync(path.join(root,'src',n+'.js'),'utf8')).join('\n'));
+const fs = require('node:fs');
+const path = require('node:path');
+const {element, fixtures} = require('../load-editor.cjs');
 (async()=>{const {default:mu}=await loadLocalMuPDF(); const cases=[['base','ALFA','BETA',true],['segundo','ALFA','BETA',true],['scan','ALFA','BETA',true],['base','ALFA','BETA',false],['segundo','ALFA','BETA',false],['base','25/08/2026','25/10/2026',true],['base','LOTE ALFA 2026','LOTE OMEGA CON TEXTO MUCHO MAS LARGO PARA DETECTAR DESBORDE 2026',true],['type0','Proyecto Hermes CMS','Proyecto ultra CMS',true],['base','PATO','PASO',true],['type0-valid','Hermes','Hermer',true],['nfd','Café','Cafe',true],['nbsp','UNO DOS','UNO DOS',true],['nbsp','UNO DOS','UNO SOL',true],['gap','PATO','P',true,false],['encrypted','ALFA','BETA',true],['signed','ALFA','BETA',true],['base','ZZZ-NO-EXISTE','OK',true]];
 const expected=[[4,4,false],[2,2,false],[0,0,true],[6,0,true],[3,0,true],[2,1,false],[1,0,true],[1,0,true],[1,1,false],[1,1,false],[1,1,false],[1,1,false],[1,1,false],[1,1,false],[4,0,true],[1,0,true],[0,0,true]];
 const caseIssues={3:'DESBORDE',4:'DESBORDE',6:'DESBORDE',7:'GLIFO_NO_VISIBLE',13:'TEXT_GAP_REVIEW',14:'ENCRYPTED_BLOCK',15:'SIGNED_BLOCK'};

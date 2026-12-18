@@ -1,17 +1,6 @@
-const fs=require('fs'),vm=require('vm'),path=require('path');
-const root=process.argv[2]||path.resolve(__dirname,'..'), fixtures=process.argv[3]||path.join(__dirname,'fixtures');
-const asset=n=>fs.readFileSync(path.join(root,'assets',n+'.html'),'utf8');
-const elements=new Map();
-const values={ruleBlock:'manual',reviewOrder:'dmy',slashOrder:'dmy',sourceYear:'2026',targetYear:'2026'};
-const element=id=>{if(!elements.has(id))elements.set(id,{value:values[id]||'',checked:id==='preserveOriginalDesign'||id==='wholeWord',addEventListener(){},querySelector(){return {value:'10'}},querySelectorAll(){return []}});return elements.get(id)};
-global.document={getElementById:element};
-// Node has Blob but not the browser FileReader that JSZip uses for Blob input.
-global.FileReader=class {readAsArrayBuffer(blob){blob.arrayBuffer().then(result=>{this.result=result;this.onload?.({target:this});},error=>this.onerror?.({target:{error}}));}};
-for(const name of ['pdf-lib','jszip'])vm.runInThisContext(asset(name).match(/<script>([\s\S]*?)<\/script>/)[1]);
-const muAsset=asset('mupdf');element('local-mupdf-zip').textContent=muAsset.match(/id="local-mupdf-zip">([^<]+)/)[1];
-vm.runInThisContext(muAsset.match(/<script>([\s\S]*?)<\/script>/)[1]);
-const scripts=fs.readFileSync(path.join(root,'build.py'),'utf8').match(/SCRIPTS = \(([\s\S]*?)\)/)[1].match(/"[^"]+"/g).map(JSON.parse).filter(n=>n!=='events');
-vm.runInThisContext(scripts.map(n=>fs.readFileSync(path.join(root,'src',n+'.js'),'utf8')).join('\n'));
+const fs = require('node:fs');
+const path = require('node:path');
+const {fixtures} = require('./load-editor.cjs');
 (async()=>{
 const assert=require('node:assert/strict');
 const pairs=[{find:'ID',repl:'INVENTARIO NUEVO'}],flags=[true,true,false];

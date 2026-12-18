@@ -1,8 +1,8 @@
 """Quitar la hora de los valores de la lista sin modificar los relojes del PDF."""
 from pathlib import Path
-import shutil
 
 from playwright.sync_api import sync_playwright
+from browser_support import chromium_path
 import pymupdf
 
 from test_dates import pdf
@@ -12,7 +12,7 @@ APP, = Path(__file__).resolve().parents[1].glob('Editor PDF *.html')
 
 def test_date_list():
     with sync_playwright() as tools:
-        browser = tools.chromium.launch(executable_path=shutil.which('chromium'), headless=True)
+        browser = tools.chromium.launch(executable_path=chromium_path(), headless=True)
         page = browser.new_page(offline=True)
         errors = []
         page.on('pageerror', lambda err: errors.append(str(err)))

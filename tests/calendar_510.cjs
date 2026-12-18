@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
-const calendar=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../src/calendar51.js'),'utf8')+'\nCalendar51');
+const calendar=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../src/calendar-planner.js'),'utf8')+'\nCalendar51');
 let checked=0;
 for(let y=1900;y<=2099;y++)for(let m=1;m<=12;m++){
   const last=new Date(Date.UTC(y,m,0)).getUTCDate();assert.equal(calendar.days(y,m),last);

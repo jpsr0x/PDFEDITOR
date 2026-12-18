@@ -2,11 +2,11 @@
 import io
 import json
 from pathlib import Path
-import shutil
 from zipfile import ZipFile, ZIP_DEFLATED
 
 import pymupdf
 from playwright.sync_api import sync_playwright
+from browser_support import chromium_path
 from reportlab.pdfgen.canvas import Canvas
 
 APP, = Path(__file__).resolve().parents[1].glob('Editor PDF *.html')
@@ -218,7 +218,7 @@ def check_year_change(p):
 
 def test_dates():
     with sync_playwright() as tools:
-        browser = tools.chromium.launch(executable_path=shutil.which('chromium'), headless=True)
+        browser = tools.chromium.launch(executable_path=chromium_path(), headless=True)
         p = browser.new_page(offline=True)
         errors = []
         p.on('pageerror', lambda err: errors.append(str(err)))

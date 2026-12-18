@@ -1,29 +1,15 @@
 """Tres modos reales, preanálisis obligatorio y ZIP offline. Solo PDF ficticios."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_support import chromium_path, open_portable
 from zipfile import ZipFile
 import json
 root=Path(__file__).resolve().parents[1]
 app=root/'portable'
 fixtures={n:(root/'tests/fixtures'/f'adaptive-{n}.pdf').read_bytes() for n in ['tight','free']}
 with sync_playwright() as pw:
-    b=pw.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
-    page=b.new_page(offline=True);errors=[];external=[]
-    page.on('pageerror',lambda e:errors.append(str(e)))
-    page.on('request',lambda r:external.append(r.url) if r.url.startswith(('http:','https:')) else None)
-    mode='file'
-    try:
-        page.goto((app/'index.html').as_uri(),wait_until='domcontentloaded',timeout=30000)
-        assert page.evaluate("typeof runBatch==='function' && byId('boot50').hidden")
-    except Exception:
-        mode='blob';page.close();page=b.new_page(offline=True);errors=[];external=[]
-        page.on('pageerror',lambda e:errors.append(str(e)))
-        page.on('request',lambda r:external.append(r.url) if r.url.startswith(('http:','https:')) else None)
-        html=(app/'index.html').read_text()
-        for module in (app/'motores').glob('*.js'):
-            url=page.evaluate("code=>URL.createObjectURL(new Blob([code],{type:'application/javascript'}))",module.read_text())
-            html=html.replace(f'src="./motores/{module.name}"',f'src="{url}"')
-        page.set_content(html,wait_until='domcontentloaded',timeout=60000)
+    b=pw.chromium.launch(executable_path=chromium_path(),headless=True)
+    page, errors, external, mode = open_portable(b, app, timeout=30000)
     assert page.evaluate("typeof Fit54==='object' && typeof runBatch==='function' && byId('boot50').hidden")
     page.select_option('#ruleBlock','manual')
     page.set_input_files('#fileInput',[str(root/'tests/fixtures'/f'adaptive-{n}.pdf') for n in fixtures])

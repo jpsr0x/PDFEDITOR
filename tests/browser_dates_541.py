@@ -3,8 +3,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 from io import BytesIO
-import json, shutil, fitz
+import json, fitz
 from playwright.sync_api import sync_playwright
+from browser_support import chromium_path
 from test_dates import pdf, APP
 
 def ejemplo(barrera=False, numerico=False):
@@ -45,7 +46,7 @@ def descarga(p,key):
 
 def prueba():
     with sync_playwright() as w, TemporaryDirectory() as tmp:
-        b=w.chromium.launch(executable_path=shutil.which('chromium'),headless=True)
+        b=w.chromium.launch(executable_path=chromium_path(),headless=True)
         p=b.new_page(offline=True)
         p.set_default_timeout(12000)
         errors=[]

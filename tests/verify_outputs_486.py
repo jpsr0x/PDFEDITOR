@@ -1,6 +1,7 @@
 """Comprueba salidas reales del banco de pruebas con PyMuPDF y Poppler.
 Ejecutar después de OUT=/ruta node tests/engine_486.cjs.
 """
+import os
 from pathlib import Path
 import subprocess, sys, tempfile
 import pymupdf as fitz
@@ -15,7 +16,7 @@ def structure(doc):
         [(l.get('kind'),l.get('uri'),tuple(l['from'])) for l in p.get_links()]) for p in doc])
 
 def render_poppler(pdf,page,where):
-    subprocess.run(['pdftoppm','-f',str(page+1),'-l',str(page+1),'-r','144','-png','-singlefile',str(pdf),str(where)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+    subprocess.run([os.environ.get('PDFTOPPM', 'pdftoppm'),'-f',str(page+1),'-l',str(page+1),'-r','144','-png','-singlefile',str(pdf),str(where)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
     with Image.open(str(where)+'.png') as im: return im.convert('RGB')
 
 def pop_text(pdf):

@@ -21,6 +21,11 @@ node_modules/
 /salida_ampliada/
 
 # Configuración privada
+*.lnk
+*.LNK
+*.url
+Thumbs.db
+.DS_Store
 .env
 .env.*
 !.env.example

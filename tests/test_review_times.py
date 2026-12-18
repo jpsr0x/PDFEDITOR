@@ -1,9 +1,9 @@
 """La lista de revisión muestra fechas sin horas en pantalla y al imprimir."""
 from pathlib import Path
 import re
-import shutil
 
 from playwright.sync_api import sync_playwright
+from browser_support import chromium_path
 
 from test_dates import pdf
 
@@ -30,7 +30,7 @@ def test_review_times():
                'Evolución histórica: 2026-08-14 08:47:21',
                'Evolución histórica: 2026-08-14 08:48:21')
     with sync_playwright() as tools:
-        browser = tools.chromium.launch(executable_path=shutil.which('chromium'), headless=True)
+        browser = tools.chromium.launch(executable_path=chromium_path(), headless=True)
         page = browser.new_page(offline=True)
         errors = []
         page.on('pageerror', lambda err: errors.append(str(err)))

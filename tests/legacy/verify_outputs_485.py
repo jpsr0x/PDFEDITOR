@@ -1,12 +1,12 @@
 """Comprueba salidas reales del banco de pruebas con PyMuPDF y Poppler.
-Ejecutar después de OUT=/ruta node tests/engine_484.cjs.
+Ejecutar después de OUT=/ruta node tests/legacy/engine_485.cjs.
 """
 from pathlib import Path
 import subprocess, sys, tempfile
 import pymupdf as fitz
 from PIL import Image, ImageChops
 
-fixtures=Path(__file__).resolve().parent/'fixtures'
+fixtures=Path(__file__).resolve().parents[1]/'fixtures'
 outputs=Path(sys.argv[1])
 
 def structure(doc):
@@ -57,3 +57,30 @@ for name,idx,expected,anchors in [
 for name,idx in [('scan',2),('base',3),('segundo',4),('base',6),('type0',7),('encrypted',14),('signed',15),('base',16)]:
     assert (fixtures/f'benchmark-{name}.pdf').read_bytes()==(outputs/f'{name}-{idx}.pdf').read_bytes()
     print('OK',f'{name}-{idx}.pdf','original idéntico byte a byte')
+
+# Hidden OCR, transparent text and multipage rollback: compare actual returned bytes.
+for name in ('hidden','transparent','hidden-multipage'):
+    for faithful in ('true','false'):
+        original=fixtures/f'benchmark-{name}.pdf'
+        out=outputs/f'{name}-{faithful}.pdf'
+        assert original.read_bytes()==out.read_bytes(),out.name
+        print('OK',out.name,'original idéntico byte a byte')
+# Type3: compare the entire rendered page to the independently authored model.
+for faithful in ('true','false'):
+    expected=fixtures/'benchmark-outline-expected.pdf'
+    out=outputs/f'outline-{faithful}.pdf'
+    with fitz.open(expected) as a,fitz.open(out) as b, tempfile.TemporaryDirectory() as tmp:
+        assert a[0].get_text()==b[0].get_text()
+        assert a[0].get_pixmap(dpi=144).samples==b[0].get_pixmap(dpi=144).samples
+        ap=render_poppler(expected,0,Path(tmp)/'a');bp=render_poppler(out,0,Path(tmp)/'b')
+        assert ImageChops.difference(ap,bp).getbbox() is None
+    print('OK',out.name,'contornos completos iguales al modelo en ambos motores')
+# OCR recognized text was injected, not produced by Tesseract. The PDF edit is real.
+with fitz.open(fixtures/'benchmark-ocr-image.pdf') as a,fitz.open(outputs/'ocr-simulated.pdf') as b,tempfile.TemporaryDirectory() as tmp:
+    assert a[0].get_text().strip()=='' and b[0].get_text().strip()=='BETA'
+    assert 'BETA' in pop_text(outputs/'ocr-simulated.pdf')
+    clip=fitz.Rect(0,70,430,140)
+    assert a[0].get_pixmap(dpi=144,clip=clip).samples==b[0].get_pixmap(dpi=144,clip=clip).samples
+    ap=render_poppler(fixtures/'benchmark-ocr-image.pdf',0,Path(tmp)/'a');bp=render_poppler(outputs/'ocr-simulated.pdf',0,Path(tmp)/'b')
+    assert ImageChops.difference(ap.crop((0,140,860,280)),bp.crop((0,140,860,280))).getbbox() is None
+print('OK OCR simulado: texto nuevo y ancla intacta en ambos motores')

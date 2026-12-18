@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..','src');
 const ctx=vm.createContext({});
-for(const name of ['geometry52','typography52','layout52','validation52'])vm.runInContext(fs.readFileSync(path.join(root,name+'.js'),'utf8'),ctx);
+for(const name of ['geometry','typography','layout-simulator','layout-diagnostics'])vm.runInContext(fs.readFileSync(path.join(root,name+'.js'),'utf8'),ctx);
 const run=s=>vm.runInContext(s,ctx);
 assert.equal(run('Geometry52.measure(100.76,107.63,100.76).missing.toFixed(2)'),'6.87');
 assert.equal(run('Geometry52.measure(100.76,107.63,100.76).mm.toFixed(2)'),'2.42');

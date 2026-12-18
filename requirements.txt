@@ -1,0 +1,7 @@
+# Solo para las pruebas. El editor se construye con la biblioteca estándar.
+playwright>=1.50,<2
+PyMuPDF>=1.26,<2
+reportlab>=4.3,<5
+Pillow>=11.3,<14
+# Verificadores de los lotes externos (check_month_*).
+numpy>=2.0,<3

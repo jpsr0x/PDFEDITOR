@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 from playwright.sync_api import sync_playwright
+from browser_support import chromium_path
 import fitz, time, json, hashlib, sys
 count=int(sys.argv[1]) if len(sys.argv)>1 else 100
 assert 1<=count<=2000
@@ -19,7 +20,7 @@ with TemporaryDirectory() as tmp:
   for name,data in original.items():z.writestr(name,data)
  digest=hashlib.sha256(source.read_bytes()).hexdigest()
  with sync_playwright() as pw:
-  b=pw.chromium.launch(executable_path='/usr/bin/chromium',headless=True)
+  b=pw.chromium.launch(executable_path=chromium_path(),headless=True)
   page=b.new_page(offline=True);errs=[];page.on('pageerror',lambda e:errs.append(str(e)))
   page.set_content(app.read_text(),wait_until='domcontentloaded',timeout=60000)
   page.evaluate("byId('zip46').checked=true")

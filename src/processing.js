@@ -165,7 +165,7 @@ async function processFile(entry,pairs,wholeWord,matchCase,ocrEnabled,correction
   try{first=await processPass5(...args,{...correction,fragments47:true,calibrate47:true,wasCorrection47:!!correction})}catch{}
  }
  const v=first.verification;
- if(v.pages.some(n=>['SIGNED_BLOCK','ENCRYPTED_BLOCK','DESBORDE','GLIFO_NO_VISIBLE','FUENTE_NO_VERIFICADA','HIDDEN_TEXT_BLOCK','STRUCTURE_CHANGED'].includes(n.code)))return first;
+ if(v.pages.some(n=>['SIGNED_BLOCK','ENCRYPTED_BLOCK','PAGE_RASTER_LIMIT','DESBORDE','GLIFO_NO_VISIBLE','FUENTE_NO_VERIFICADA','HIDDEN_TEXT_BLOCK','STRUCTURE_CHANGED'].includes(n.code)))return first;
  if(v.pages.some(n=>n.code==='CLOCK_FORMAT_47')){
    first.rule5={status:'pending',attempts:1,checkedPages:0,protectedCount:0,findings:v.pages.filter(n=>n.code==='CLOCK_FORMAT_47')};
    return first;
@@ -187,7 +187,9 @@ async function processFile(entry,pairs,wholeWord,matchCase,ocrEnabled,correction
   const source=await readFields5(original,mu);
   const config=correction?.review?.config||(pairs.length?reviewConfig(pairs):null);
   audit.protectedCount=source.rows.filter(f=>fixed5.has(f.kind)).length;
-  const inspect=async r=>inspect5(source,await readFields5(await r.blob.arrayBuffer(),mu),r,config,correction);
+  // El mismo Blob es inmutable. Una salida escrita siempre se vuelve a leer.
+  const inspect=async r=>inspect5(source, r.blob===entry.file ? source :
+    await readFields5(await r.blob.arrayBuffer(),mu),r,config,correction);
   let check;
   try{check=await inspect(first)}
   catch{check={problems:[{page:null,code:'RULE5_UNREADABLE'}],pending:[]}}
@@ -256,17 +258,17 @@ async function processPass5(entry, pairs, wholeWord, matchCase, ocrEnabled, corr
     mupdfModule = undefined;
     throw new Error('No se pudo cargar el motor PDF. Vuelve a abrir la página.');
   }));
-  const document = mupdf.Document.openDocument(original, 'application/pdf');
   const rules = batchCompiledRules(pairs, wholeWord, matchCase, correction?.repair5?.initialCorrection??correction?.wasCorrection47??!!correction);
   const plans = [], streamState541=preflight||{};
   const scanNotes = [], headerMeta=[],layoutPages=[];
   const layoutOnly=!!correction?.onlySpacing, doAlign=layoutOnly||!!byId('alignHeader43').checked;
-  const signed=/\/ByteRange\s*\[|\/(?:FT|Type)\s*\/Sig\b/.test(new TextDecoder('latin1').decode(original));
+  const signed=hasSignatureHint(original);
   let matches = 0;
   let pageCount = 0;
   let noTextPages = 0;
   let ocrFailed = false;
   let bytes = original;
+  const document = mupdf.Document.openDocument(original, 'application/pdf');
   try {
     if (!document.isPDF()) throw new Error('PDF no compatible.');
     const trailer=document.getTrailer();
@@ -278,9 +280,17 @@ async function processPass5(entry, pairs, wholeWord, matchCase, ocrEnabled, corr
     if(preflight)preflight.pages=pageCount;
     if(signed) return safetyOriginal(entry,'SIGNED_BLOCK',pageCount);
     for(let i=0;i<pageCount;i++) {
+      await pauseIfNeeded();
       const page=document.loadPage(i);
-      try {if(page.getWidgets().some(w=>w.getFieldType()==='signature')) return safetyOriginal(entry,'SIGNED_BLOCK',pageCount);}
-      finally {page.destroy();}
+      let widgets;
+      try {
+        widgets=page.getWidgets();
+        if(widgets.some(w=>w.getFieldType()==='signature')) return safetyOriginal(entry,'SIGNED_BLOCK',pageCount);
+        if(!canRasterizePage(page,2)) return safetyOriginal(entry,'PAGE_RASTER_LIMIT',pageCount,i+1);
+      } finally {
+        widgets?.forEach(w=>w.destroy());
+        page.destroy();
+      }
     }
     for (let pageNumber = 0; pageNumber < pageCount; pageNumber++) {
       await pauseIfNeeded();
@@ -291,14 +301,12 @@ async function processPass5(entry, pairs, wholeWord, matchCase, ocrEnabled, corr
         const {lines,largeImage}=extractOriginalPage49(page,entry.file,pageNumber,activePreflightCache49);
         if(preflight){
           preflight.readPages++;
-          preflight.raw+=lines.reduce((n,l)=>n+findMatches(l.text,rules).length,0);
           preflight.layouts.add(layoutFingerprint49(page,lines));
           Profile53.page(preflight.profile,lines,pageNumber+1,page.getBounds(),config);
         }
         const scanned = visibleGlyphs(lines).length === 0;
         let replacements;
         const num=pageNumber+1;
-        if(signed){addIssue43(scanNotes,1,'SIGNED_BLOCK');break;}
         if(excluded){
           if(!scanned)protectBlocks43(lines,num,[],scanNotes,headerMeta,correction);
           continue;
@@ -336,7 +344,7 @@ async function processPass5(entry, pairs, wholeWord, matchCase, ocrEnabled, corr
           }
         } else {
           if (largeImage) scanNotes.push({page: pageNumber + 1, code: 'MIXED_IMAGE_REVIEW'});
-          replacements = layoutOnly?[]:textReplacements(lines,rules);
+          replacements = layoutOnly?[]:textReplacements(lines,rules,preflight);
           if(!layoutOnly)replacements=calendarReplacements(lines,replacements,scanNotes,num,correction,config);
           if(!layoutOnly&&pairs.length)joinedHeaders43(lines,num,replacements,config);
           if(correction?.repair5)replacements=retryRuns5(lines,num,replacements,correction.repair5);

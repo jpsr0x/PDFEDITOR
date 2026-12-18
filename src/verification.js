@@ -66,6 +66,12 @@ function serializePdfString(bytes, kind){
 const PDF_WS = new Set([0x00,0x09,0x0a,0x0c,0x0d,0x20]);
 const PDF_DELIMS = new Set([0x28,0x29,0x3c,0x3e,0x5b,0x5d,0x7b,0x7d,0x2f,0x25]);
 
+// Es una señal preventiva, no una validación criptográfica. PDF también admite
+// el byte nulo como espacio entre un nombre y su valor.
+function hasSignatureHint(bytes) {
+  return /\/ByteRange[\s\0]*\[|\/(?:FT|Type)[\s\0]*\/Sig\b/.test(new TextDecoder('latin1').decode(bytes));
+}
+
 function pdfSkipWs(data, i){
   const n = data.length;
   while (i < n){
@@ -193,6 +199,7 @@ function replacementArea(replacement, newGlyphs) {
 
 function sameRasterOutsideAreas(before, after, areas, mupdf, outlined = [], visible = []) {
   const scale = 1.5;
+  if (!canRasterizePage(before, scale) || !canRasterizePage(after, scale)) return false;
   const matrix = mupdf.Matrix.scale(scale, scale);
   const a = before.toPixmap(matrix, mupdf.ColorSpace.DeviceRGB, false);
   let b;
@@ -207,8 +214,8 @@ function sameRasterOutsideAreas(before, after, areas, mupdf, outlined = [], visi
     const x0 = a.getX();
     const y0 = a.getY();
     const masks = areas.map(([left, top, right, bottom]) => [
-      Math.max(0, Math.floor(left * scale - x0)), Math.floor(top * scale - y0),
-      Math.min(width, Math.ceil(right * scale - x0)), Math.ceil(bottom * scale - y0)
+      Math.max(0, Math.min(width, Math.floor(left * scale - x0))), Math.floor(top * scale - y0),
+      Math.min(width, Math.max(0, Math.ceil(right * scale - x0))), Math.ceil(bottom * scale - y0)
     ]);
     const first = a.getPixels();
     const second = b.getPixels();
@@ -225,19 +232,29 @@ function sameRasterOutsideAreas(before, after, areas, mupdf, outlined = [], visi
       }
       if (!visible) return outlined.includes(index)?'OUTLINES_INVISIBLE':'GLIFO_NO_VISIBLE';
     }
+    // Tras comprobar la tinta por índice, ordenar una vez para todas las filas.
+    // Comparar bloques completos y los bytes de borde, sin tocar el relleno del stride.
+    masks.sort((l, r) => l[0] - r[0]);
+    const words = bytes => bytes.byteOffset % 4 ? null :
+      new Uint32Array(bytes.buffer, bytes.byteOffset, Math.floor(bytes.byteLength / 4));
+    const leftWords = words(first), rightWords = words(second);
+    function equalRange(i, end) {
+      if (leftWords && rightWords) {
+        for (; i < end && i % 4; i++) if (first[i] !== second[i]) return false;
+        for (; i + 4 <= end; i += 4) if (leftWords[i / 4] !== rightWords[i / 4]) return false;
+      }
+      for (; i < end; i++) if (first[i] !== second[i]) return false;
+      return true;
+    }
     for (let row = 0; row < height; row++) {
-      const intervals = masks.filter(mask => mask[1] <= row && row < mask[3]).sort((l, r) => l[0] - r[0]);
       const start = row * stride;
       let column = 0;
-      for (const mask of intervals) {
-        for (let i = start + column * channels; i < start + mask[0] * channels; i++) {
-          if (first[i] !== second[i]) return false;
-        }
+      for (const mask of masks) {
+        if (row < mask[1] || row >= mask[3]) continue;
+        if (!equalRange(start + column * channels, start + mask[0] * channels)) return false;
         column = Math.max(column, mask[2]);
       }
-      for (let i = start + column * channels; i < start + width * channels; i++) {
-        if (first[i] !== second[i]) return false;
-      }
+      if (!equalRange(start + column * channels, start + width * channels)) return false;
     }
     return true;
   } finally {
@@ -288,12 +305,19 @@ function sameDocumentStructure(before,after) {
 
 function pageStructure(page) {
  const links=page.getLinks();
+ let widgets, annotations;
  try {
+  widgets = page.getWidgets();
+  annotations = page.getAnnotations();
   return JSON.stringify({label:page.getLabel(),boxes:['MediaBox','CropBox','BleedBox','TrimBox','ArtBox'].map(k=>page.getBounds(k)),
     links:links.map(l=>[l.getBounds(),l.getURI()]),
-    widgets:page.getWidgets().map(w=>[w.getFieldType(),w.getName(),w.getValue(),w.getFieldFlags(),w.getBounds()]),
-    annotations:page.getAnnotations().map(a=>[a.getType(),a.getBounds(),a.getContents(),a.getFlags(),a.getAuthor()])});
- } finally {links.forEach(l=>l.destroy());}
+    widgets:widgets.map(w=>[w.getFieldType(),w.getName(),w.getValue(),w.getFieldFlags(),w.getBounds()]),
+    annotations:annotations.map(a=>[a.getType(),a.getBounds(),a.getContents(),a.getFlags(),a.getAuthor()])});
+ } finally {
+  links.forEach(l=>l.destroy());
+  widgets?.forEach(w=>w.destroy());
+  annotations?.forEach(a=>a.destroy());
+ }
 }
 // Capture the actual painted GID and retain its font until the isolated ink test finishes.
 // A ToUnicode mapping may extract correctly while the GID has no outline.
@@ -375,8 +399,9 @@ function sameUnchangedText(expected,actual) {
 
 function checkEditedPage(before, after, plan, mupdf) {
   if(pageStructure(before)!==pageStructure(after))return 'STRUCTURE_CHANGED';
-  if (before.getBounds().some((value, i) => value !== after.getBounds()[i]) ||
-      before.getTransform().some((value, i) => value !== after.getTransform()[i])) return 'PAGE_LAYOUT_CHANGED';
+  const bounds = after.getBounds(), transform = after.getTransform();
+  if (before.getBounds().some((value, i) => value !== bounds[i]) ||
+      before.getTransform().some((value, i) => value !== transform[i])) return 'PAGE_LAYOUT_CHANGED';
   const areas = [], outlined = [], changedAreas=[];
   let readingOrderChanged=false;
   if (plan?.finalAreas) {
@@ -408,7 +433,7 @@ function checkEditedPage(before, after, plan, mupdf) {
         outlined.push(areas.length);
       }
       if(!replacement.outlined)painted.push(...glyphs);
-      if(glyphs.some(g=>{const b=glyphBox(g.quad),p=after.getBounds();return b[0]<p[0]-.1||b[1]<p[1]-.1||b[2]>p[2]+.1||b[3]>p[3]+.1;}))return 'DESBORDE';
+      if(glyphs.some(g=>{const b=glyphBox(g.quad);return b[0]<bounds[0]-.1||b[1]<bounds[1]-.1||b[2]>bounds[2]+.1||b[3]>bounds[3]+.1;}))return 'DESBORDE';
       // Usar los límites reales de las dos versiones en la verificación y en las vistas.
       const area=replacementArea(replacement,glyphs);
       if(faithful){

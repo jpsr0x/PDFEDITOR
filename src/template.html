@@ -70,7 +70,7 @@
             <div class="pair-head" aria-hidden="true"><span>Buscar</span><span></span><span>Reemplazar por</span><span></span></div>
             <div id="pairs" class="pairs"></div>
 <div class="actions pair-actions"><button class="quiet" id="addPairBtn" type="button">+ Añadir cambio</button>
-              <button class="quiet" id="clearPairs" type="button" hidden>Vaciar lista</button>              <button class="button secondary compact" id="importBtn" type="button" aria-describedby="importHelp">Importar lista</button></div><span class="sr55" id="importHelp">TXT, CSV o Excel de dos columnas.</span>
+              <button class="quiet" id="clearPairs" type="button" hidden>Vaciar lista</button>              <button class="button secondary compact" id="importBtn" type="button" aria-describedby="importHelp">Importar lista</button></div><span class="sr55" id="importHelp">TXT, CSV, TSV o Excel de dos columnas. Hasta 8 MiB y 2.000 reglas.</span>
 
 
 
@@ -409,10 +409,15 @@
     </div>
   </dialog>
   <footer class="shell footer">
-<p>EditorPDF 5.5.1 · Juan Pablo S.R</p><details><summary>Privacidad y firmas</summary>    <p>Procesamiento local, incluido el OCR en español. Los PDF con indicios de firma se conservan sin modificar. La aplicación no valida firmas digitales.</p></details>
+    <p>EditorPDF 5.5.1 · Juan Pablo S.R</p>
+    <details>
+      <summary>Privacidad, firmas y licencia</summary>
+      <p>Procesamiento local, incluido el OCR en español. Los PDF con indicios de firma se conservan sin modificar. La aplicación no valida firmas digitales.</p>
+      <p>Código propio bajo GNU AGPL v3 o posterior, sin garantía. Al redistribuir, incluye el código fuente correspondiente y los avisos de terceros.</p>
+      {{LICENSES}}
+    </details>
     <button class="quiet" id="downloadToolBtn" type="button">Guardar aplicación</button>
   </footer>
-{{ASSETS}}<script>
-{{JS}}</script>
+{{SCRIPTS}}
 </body>
 </html>

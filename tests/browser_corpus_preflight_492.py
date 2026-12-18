@@ -4,7 +4,8 @@ Imprime solo métricas agregadas, nunca nombres individuales ni texto de los PDF
 """
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import hashlib, json, sys, time, shutil
+from browser_support import chromium_path
+import hashlib, json, sys, time
 app=Path(__file__).resolve().parents[1]/'Editor PDF 5.5.1.html'
 source=Path(sys.argv[1]).resolve()
 def digest(path):
@@ -14,7 +15,7 @@ def digest(path):
  return h.hexdigest()
 original_hash=digest(source)
 with sync_playwright() as w:
- browser=w.chromium.launch(executable_path=shutil.which('chromium'),headless=True,args=['--disable-dev-shm-usage'])
+ browser=w.chromium.launch(executable_path=chromium_path(),headless=True,args=['--disable-dev-shm-usage'])
  page=browser.new_page(offline=True);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.set_content(app.read_text(),wait_until='domcontentloaded',timeout=60000)
  page.click('details.limits > summary')

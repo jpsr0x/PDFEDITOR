@@ -326,7 +326,7 @@ async function reviewRecord(entry,number,result,config,mupdf){
     const file=result?.blob||await entry.read();
     record.file=file;
     const bytes=await file.arrayBuffer();
-    const signed=/\/ByteRange\s*\[|\/(?:FT|Type)\s*\/Sig\b/.test(new TextDecoder('latin1').decode(bytes));
+    const signed=hasSignatureHint(bytes);
     doc=mupdf.Document.openDocument(bytes,'application/pdf');
     if(!doc.isPDF()||doc.needsPassword())throw Error('PDF protegido.');
     record.count=doc.countPages();

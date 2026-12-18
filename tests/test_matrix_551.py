@@ -3,7 +3,6 @@ import base64
 import io
 import math
 import os
-import shutil
 import subprocess
 from collections import Counter
 from pathlib import Path
@@ -12,6 +11,7 @@ from tempfile import TemporaryDirectory
 import pymupdf as fitz
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
+from browser_support import chromium_path
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
@@ -206,7 +206,7 @@ def run():
         paths = sorted(Path(tmp).glob('*.pdf'))
         original = {f.name: f.read_bytes() for f in paths}
         assert len(original) == 46
-        browser = tools.chromium.launch(executable_path=shutil.which('chromium'), headless=True)
+        browser = tools.chromium.launch(executable_path=chromium_path(), headless=True)
         page = browser.new_page(offline=True, locale='es-ES')
         errors = []
         page.on('pageerror', lambda err: errors.append(str(err)))

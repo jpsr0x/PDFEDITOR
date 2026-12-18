@@ -1,0 +1,20 @@
+{
+  "modules": {
+    "calendario": ["calendar-planner", "Calendar51"],
+    "ajuste": ["text-fit", "Fit54"],
+    "geometria": ["geometry", "Geometry52"],
+    "tipografia": ["typography", "Typography52"],
+    "distribucion": ["layout-simulator", "Layout52"],
+    "verificacion": ["layout-diagnostics", "Validation52"],
+    "recursos": ["resource-policy", "resourcePolicy50"],
+    "coordinador": ["batch-flow", "createFlow50"],
+    "monitor": ["batch-monitor", "startFlow50"],
+    "perfil": ["document-profile", "Profile53"]
+  },
+  "core": [
+    "state", "headers", "files", "archives", "imports", "date-rules", "rule-import", "controls",
+    "preflight", "batch", "reports", "events", "text", "inline-text", "date-streams", "outlines",
+    "ocr", "processing", "verification", "audit", "comparison", "calendar-replacements",
+    "report-pdf", "date-parser", "review", "review-ui"
+  ]
+}

@@ -22,35 +22,6 @@ function showRuleConflicts(pairs) {
   }
 }
 
-async function importRuleFile(file) {
-  if (busy || !file) return;
-  setBusy(true);
-  try {
-    let rows;
-    if (/\.xlsx?$/i.test(file.name)) {
-      const book = XLSX.read(await file.arrayBuffer(), {type: 'array'});
-      rows = XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], {header: 1, raw: false});
-    } else {
-      rows = (await file.text()).split(/\r?\n/).filter(line => line.trim()).map(splitLine);
-    }
-    const imported = rows.map((row, index) => ({index, find: String(row[0] ?? '').trim(), repl: String(row[1] ?? '').trim(),
-      columns: row.length})).filter(row => row.columns >= 2 && row.find &&
-        !(row.index === 0 && isHeaderLike(row.find, row.repl)));
-    if (!imported.length) throw new Error('No se encontraron reglas de reemplazo en la lista.');
-    if (pairsEl.children.length === 1 &&
-        !pairsEl.querySelector('.findBox').value && !pairsEl.querySelector('.replBox').value) {
-      pairsEl.replaceChildren();
-    }
-    for (const pair of imported) addPairRow(pair.find, pair.repl);
-    invalidateOutput();
-    showMessage(byId('rulesStatus'), `${imported.length} reglas importadas de ${file.name}.`);
-  } catch (error) {
-    showMessage(byId('rulesStatus'), error.message || 'No se pudo leer la lista.', true);
-  } finally {
-    setBusy(false);
-  }
-}
-
 function invalidateOutput() {
   clearPlan53();
   if(!activeFlow50&&byId('health50'))byId('health50').hidden=true;

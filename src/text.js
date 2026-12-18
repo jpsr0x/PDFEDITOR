@@ -1,38 +1,3 @@
-function splitLine(line){
-  // Elegir el separador fuera de comillas. Las fechas largas incluyen comas.
-  let quoted=false,delim=',';
-  for(let i=0;i<line.length;i++){
-    if(line[i]==='"'){
-      if(quoted&&line[i+1]==='"'){i++;continue;}
-      quoted=!quoted;
-    }else if(!quoted){
-      if(line[i]==='\t'){delim='\t';break;}
-      if(line[i]===';')delim=';';
-    }
-  }
-  const parts = [];
-  let cur = '';
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++){
-    const ch = line[i];
-    if (inQuotes){
-      if (ch === '"'){
-        if (line[i+1] === '"'){ cur += '"'; i++; } // escaped "" inside a quoted field
-        else inQuotes = false;
-      } else cur += ch;
-    } else if (ch === '"'){
-      inQuotes = true;
-    } else if (ch === delim){
-      parts.push(cur); cur = '';
-    } else {
-      cur += ch;
-    }
-  }
-  parts.push(cur);
-  return parts.map(p => p.trim());
-}
-
-
 function escapeRegex(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 
@@ -89,11 +54,15 @@ function compilePairs(pairs, wholeWord, matchCase, correction=false) {
   return [...rules.values()];
 }
 
-// Map each normalized grapheme back to the complete UTF-16 span of the original.
+// En ASCII los índices UTF-16 ya son exactos, salvo el grafema CRLF.
+// Para el resto conservamos el intervalo completo de cada grafema original.
+let searchSegmenter;
 function normalizedSearchText(text) {
+  if (!/[^\x00-\x7f]|\r\n/.test(text)) return {value: text};
+  searchSegmenter ??= new Intl.Segmenter(undefined, {granularity: 'grapheme'});
   const starts=[], ends=[];
   let value='';
-  for (const {segment,index} of new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(text)) {
+  for (const {segment,index} of searchSegmenter.segment(text)) {
     const normalized=segment.normalize('NFC');
     value+=normalized;
     for(let i=0;i<normalized.length;i++){starts.push(index);ends.push(index+segment.length);}
@@ -101,6 +70,7 @@ function normalizedSearchText(text) {
   return {value,starts,ends};
 }
 function findMatches(text, rules) {
+  if (!text || !rules.length) return [];
   const candidates = [];
   const {value,starts,ends}=normalizedSearchText(text);
   // Las reglas literales pueden flexibilizar separadores, pero nunca sustituyen dígitos al buscar.
@@ -112,8 +82,8 @@ function findMatches(text, rules) {
     for (const match of value.matchAll(rule.re)) {
       if (!match[0].length) continue;
       const a=match.index,b=a+match[0].length-1;
-      if ((a>0&&starts[a]===starts[a-1]) || (b+1<ends.length&&ends[b]===ends[b+1])) continue;
-      const start=starts[a],end=ends[b];
+      if (starts && ((a>0&&starts[a]===starts[a-1]) || (b+1<ends.length&&ends[b]===ends[b+1]))) continue;
+      const start=starts ? starts[a] : a, end=ends ? ends[b] : b+1;
       candidates.push({start, source: text.slice(start,end), destinations: rule.destinations});
     }
   }
@@ -472,10 +442,12 @@ function isBase14Font(name) {
   return /^(?:helvetica(?:bold|oblique|boldoblique)?|times(?:roman|bold|italic|bolditalic)|courier(?:bold|oblique|boldoblique)?|symbol|zapfdingbats)$/.test(key);
 }
 
-function textReplacements(lines, rules) {
+function textReplacements(lines, rules, preflight = null) {
   const replacements = [];
   for (const line of lines) {
-    for (const match of findMatches(line.text, rules)) {
+    const matches = findMatches(line.text, rules);
+    if (preflight) preflight.raw += matches.length;
+    for (const match of matches) {
       // Keep shared field labels such as "EVOLUCIÓN: " and "Período " intact.
       let labelLength = 0;
       const label = match.source.match(/^[\p{L}]+:?\s+(?=\S)/u)?.[0];

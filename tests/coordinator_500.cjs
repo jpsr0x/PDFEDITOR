@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm'),path=require('path');
 const root=path.resolve(__dirname,'..');
-vm.runInThisContext(['resources50','coordinator50'].map(n=>fs.readFileSync(path.join(root,'src',n+'.js'),'utf8')).join('\n'));
+vm.runInThisContext(['resource-policy','batch-flow'].map(n=>fs.readFileSync(path.join(root,'src',n+'.js'),'utf8')).join('\n'));
 (async()=>{
  assert.equal(resourcePolicy50(4).maxGlyphs,20000);assert.equal(resourcePolicy50(4).maxPages,96);
  assert.equal(resourcePolicy50(8).maxGlyphs,60000);assert.equal(resourcePolicy50(0).maxPages,256);

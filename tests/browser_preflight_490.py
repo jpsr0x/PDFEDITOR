@@ -1,11 +1,12 @@
 """Prueba de UI en Chromium sin navegación externa (HTML local inyectado)."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_support import chromium_path
 from zipfile import ZipFile
 from io import BytesIO
 root=Path(__file__).resolve().parents[1]
 with sync_playwright() as p:
- b=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True)
+ b=p.chromium.launch(executable_path=chromium_path(),headless=True)
  pg=b.new_page(offline=True); errors=[]
  pg.on('pageerror',lambda e: errors.append(str(e)))
  pg.set_content((root/'Editor PDF 5.5.1.html').read_text(),wait_until='domcontentloaded',timeout=30000)

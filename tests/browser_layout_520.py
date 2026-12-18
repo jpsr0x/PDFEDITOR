@@ -2,6 +2,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright
+from browser_support import chromium_path, open_portable
 from zipfile import ZipFile
 import sys, json
 root=Path(__file__).resolve().parents[1]
@@ -12,23 +13,8 @@ with TemporaryDirectory() as td:
     fixture_names=['free','near','barrier','edge']
     fixtures={f'clearance-{n}.pdf':(root/'tests/fixtures'/f'clearance-{n}.pdf').read_bytes() for n in fixture_names}
     with sync_playwright() as pw:
-        b=pw.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
-        page=b.new_page(offline=True);errors=[];external=[]
-        page.on('pageerror',lambda e:errors.append(str(e)))
-        page.on('request',lambda r:external.append(r.url) if r.url.startswith(('http:','https:')) else None)
-        mode='file'
-        try:
-            page.goto((app/'index.html').as_uri(),wait_until='domcontentloaded',timeout=60000)
-            assert page.evaluate("typeof runBatch==='function' && byId('boot50').hidden")
-        except Exception:
-            mode='blob';page.close();page=b.new_page(offline=True);errors=[];external=[]
-            page.on('pageerror',lambda e:errors.append(str(e)))
-            page.on('request',lambda r:external.append(r.url) if r.url.startswith(('http:','https:')) else None)
-            html=(app/'index.html').read_text()
-            for module in (app/'motores').glob('*.js'):
-                url=page.evaluate("code=>URL.createObjectURL(new Blob([code],{type:'application/javascript'}))",module.read_text())
-                html=html.replace(f'src="./motores/{module.name}"',f'src="{url}"')
-            page.set_content(html,wait_until='domcontentloaded',timeout=60000)
+        b=pw.chromium.launch(executable_path=chromium_path(),headless=True)
+        page, errors, external, mode = open_portable(b, app)
         assert page.evaluate("typeof runBatch==='function' && typeof Validation52==='object' && byId('boot50').hidden")
         page.get_by_text('Herramientas avanzadas', exact=True).click()
         page.locator('#layoutLab52 summary').click()

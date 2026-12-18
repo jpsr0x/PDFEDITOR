@@ -1,18 +1,15 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_support import chromium_path, load_blob
 import json
 root=Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
+    browser=pw.chromium.launch(executable_path=chromium_path(),headless=True)
     page=browser.new_page(offline=True)
     errors=[]; external=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('request',lambda r:external.append(r.url) if r.url.startswith(('http:','https:')) else None)
-    html=(root/'portable/index.html').read_text()
-    for name in ('calendario','ajuste','perfil','geometria','tipografia','distribucion','verificacion','recursos','coordinador','monitor','bibliotecas','motor-pdf'):
-        url=page.evaluate("code=>URL.createObjectURL(new Blob([code],{type:'application/javascript'}))",(root/'portable/motores'/f'{name}.js').read_text())
-        html=html.replace(f'src="./motores/{name}.js"',f'src="{url}"')
-    page.set_content(html,wait_until='domcontentloaded',timeout=60000)
+    load_blob(page, root / 'portable')
     assert page.evaluate("typeof runBatch==='function' && typeof Calendar51==='object'")
     page.get_by_text('Herramientas avanzadas', exact=True).click()
     page.locator('#calendarPlanner51 summary').click()

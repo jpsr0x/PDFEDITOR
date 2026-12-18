@@ -1,14 +1,14 @@
 """Prueba que el navegador puede ejecutar temporizadores DURANTE cada recorrido."""
 from pathlib import Path
-import shutil
 from playwright.sync_api import sync_playwright
+from browser_support import chromium_path
 
 APP, = Path(__file__).resolve().parents[1].glob('Editor PDF *.html')
 
 
 def test_responsive():
     with sync_playwright() as tools:
-        browser = tools.chromium.launch(executable_path=shutil.which('chromium'), headless=True)
+        browser = tools.chromium.launch(executable_path=chromium_path(), headless=True)
         page = browser.new_page(offline=True)
         page.route('https://editor.test/', lambda route: route.fulfill(path=APP, content_type='text/html'))
         page.goto('https://editor.test/')

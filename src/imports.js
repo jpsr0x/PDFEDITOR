@@ -168,7 +168,7 @@ function renderSources() {
   container.hidden = groups.length === 0;
 }
 
-function addPairRow(find = '', repl = '') {
+function addPairRow(find = '', repl = '', container = pairsEl) {
   const row = document.createElement('div');
   row.className = 'row';
   const before = document.createElement('input');
@@ -204,11 +204,11 @@ function addPairRow(find = '', repl = '') {
     refresh();
   });
   row.append(before, arrow, after, remove);
-  pairsEl.append(row);
+  container.append(row);
   return before;
 }
 
 function isHeaderLike(a, b) {
   return /^(buscar|find|search|old|antes)$/i.test(a) &&
-    /^(reemplazar( con)?|replace( with)?|new|despu[eé]s)$/i.test(b);
+    /^(reemplazar( con| por)?|replace( with)?|new|despu[eé]s)$/i.test(b);
 }

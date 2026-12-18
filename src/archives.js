@@ -64,6 +64,10 @@ function checkZipDirectory(buffer, budget) {
     if (end < 76 || u32(end - 20) !== 0x07064b50 || u32(end - 76) !== 0x06064b50) throw invalid;
     end -= 76;
     if (data.getBigUint64(end + 4, true) !== 44n || data.getBigUint64(end + 64, true) !== BigInt(end)) throw invalid;
+    if (u32(end + 16) || u32(end + 20) || u32(end + 60) || u32(end + 72) !== 1 ||
+        data.getBigUint64(end + 24, true) !== data.getBigUint64(end + 32, true)) {
+      throw new Error('No se admiten archivos ZIP divididos en volúmenes.');
+    }
     count = Number(data.getBigUint64(end + 32, true));
     length = Number(data.getBigUint64(end + 40, true));
   }
@@ -72,6 +76,12 @@ function checkZipDirectory(buffer, budget) {
   for (let i = 0; i < count; i++) {
     if (cursor < 0 || cursor + 46 > end || u32(cursor) !== 0x02014b50) throw invalid;
     if (u16(cursor + 8) & 1) throw new Error('El ZIP tiene archivos protegidos con contraseña.');
+    // JSZip sustituye las entradas declaradas vacías por una promesa sin CRC.
+    // Rechazar las incoherencias antes de que se pierdan esos metadatos.
+    const size = u32(cursor + 24);
+    if (size === 0 && u32(cursor + 16) !== 0) throw new Error('El CRC de una entrada vacía del ZIP no coincide.');
+    if (u16(cursor + 10) === 0 && size !== u32(cursor + 20) &&
+        size !== 0xffffffff && u32(cursor + 20) !== 0xffffffff) throw invalid;
     cursor += 46 + u16(cursor + 28) + u16(cursor + 30) + u16(cursor + 32);
   }
   if (cursor !== end) throw invalid;
@@ -113,9 +123,7 @@ function readZipBlob(item, bytes) {
   });
 }
 
-async function readZip(file) {
-  const budget = archiveBudget(file);
-  const data = await file.arrayBuffer();
+async function zipEntries(data, budget) {
   const count = checkZipDirectory(data, budget);
   const zip = await JSZip.loadAsync(data);
   const items = Object.values(zip.files);
@@ -128,7 +136,12 @@ async function readZip(file) {
     budget.addSize(bytes);
     return {path, directory: false, read: () => readZipBlob(item, bytes), date: item.date};
   });
-  return budget.finish(entries);
+  return entries;
+}
+
+async function readZip(file) {
+  const budget = archiveBudget(file);
+  return budget.finish(await zipEntries(await file.arrayBuffer(), budget));
 }
 
 async function readRar(file) {

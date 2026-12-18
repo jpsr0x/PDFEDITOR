@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 from playwright.sync_api import sync_playwright
+from browser_support import chromium_path, load_blob
 import fitz, json, hashlib, sys, time
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root))
 from build_linked import build_linked
@@ -16,18 +17,9 @@ with TemporaryDirectory() as tmp:
   for name,data in original.items():z.writestr(name,data)
  sha=hashlib.sha256(source.read_bytes()).hexdigest()
  with sync_playwright() as pw:
-  b=pw.chromium.launch(executable_path='/usr/bin/chromium',headless=True)
-  page=b.new_page(offline=True);errors=[];external=[];requests=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:external.append(r.url) if r.url.startswith(('http:','https:')) else None);downloads=[];page.on('download',lambda d:downloads.append(d.suggested_filename))
-  def boot(target,missing=False):
-   html=(app/'index.html').read_text();requests=[]
-   for module in ('calendario','ajuste','perfil','geometria','tipografia','distribucion','verificacion','recursos','coordinador','monitor','bibliotecas','motor-pdf'):
-    name=f'./motores/{module}.js';source_code=(app/'motores'/f'{module}.js').read_text()
-    url=target.evaluate("code=>URL.createObjectURL(new Blob([code],{type:'application/javascript'}))",source_code)
-    if missing and module=='coordinador':target.evaluate('url=>URL.revokeObjectURL(url)',url)
-    html=html.replace('src="'+name+'"','src="'+url+'"');requests.append(name)
-   target.set_content(html,wait_until='domcontentloaded',timeout=60000)
-   return requests
-  requests=boot(page)
+  b=pw.chromium.launch(executable_path=chromium_path(),headless=True)
+  page=b.new_page(offline=True);errors=[];external=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:external.append(r.url) if r.url.startswith(('http:','https:')) else None);downloads=[];page.on('download',lambda d:downloads.append(d.suggested_filename))
+  requests=load_blob(page, app)
   assert page.evaluate("typeof runBatch==='function' && document.querySelectorAll('script[src]').length===0 && byId('boot50').hidden")
   assert len(requests)==12,requests
   page.set_input_files('#fileInput',str(source));page.wait_for_function(f'!busy && entriesNow().filter(e=>!e.directory&&isPdf(e.path)).length==={count}',timeout=60000)
@@ -75,7 +67,7 @@ with TemporaryDirectory() as tmp:
   # Se prueba el documento descargado en una página nueva para no redeclarar variables.
   new=b.new_page(offline=True);newerr=[];new.on('pageerror',lambda e:newerr.append(str(e)));new.set_content(standalone,wait_until='domcontentloaded',timeout=60000);assert new.evaluate("typeof runBatch==='function' && typeof createFlow50==='function'");assert not newerr,newerr
   # Verificar aviso visible cuando falta un módulo (en un contexto de navegación nuevo).
-  broken=b.new_page(offline=True);boot(broken,missing=True);assert broken.locator('#boot50').is_visible();assert broken.evaluate("typeof runBatch==='undefined'")
+  broken=b.new_page(offline=True);load_blob(broken, app, missing='coordinador');assert broken.locator('#boot50').is_visible();assert broken.evaluate("typeof runBatch==='undefined'")
   assert not errors,errors;assert not external,external
   print(json.dumps({'PDF':count,'verificados_con_cambios':free,'bloqueados_byte_a_byte':blocked,'cancelacion_preanalisis':True,'cancelacion_edicion':True,'reinicio':True,'ZIP_CRC':True,'exportacion_manual':True,'HTML_guardado_reabierto':True,'modulo_ausente':True,'errores_JS':len(errors),'solicitudes_externas':len(external),'segundos_edicion_exportacion':seconds}))
   b.close()

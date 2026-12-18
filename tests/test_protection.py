@@ -2,10 +2,10 @@
 from hashlib import sha256
 from pathlib import Path
 from secrets import token_hex
-import shutil
 
 import pymupdf
 from playwright.sync_api import sync_playwright
+from browser_support import chromium_path
 
 APP, = Path(__file__).resolve().parents[1].glob('Editor PDF *.html')
 
@@ -32,7 +32,7 @@ def make_documents():
 def test_protection():
     documents = make_documents()
     with sync_playwright() as tools:
-        browser = tools.chromium.launch(executable_path=shutil.which('chromium'), headless=True)
+        browser = tools.chromium.launch(executable_path=chromium_path(), headless=True)
         page = browser.new_page(offline=True)
         page.route('https://editor.test/', lambda route: route.fulfill(path=APP, content_type='text/html'))
         page.goto('https://editor.test/')
